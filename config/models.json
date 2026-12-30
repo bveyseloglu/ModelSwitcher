@@ -9,6 +9,7 @@
         "context": 131072,
         "port": 11441,
         "health": "/v1/models",
+        "status": "/status",
         "program": "${LOCALAPPDATA}/Programs/Strata/control/python/python.exe",
         "args": [
           "-B",
@@ -32,6 +33,7 @@
         "context": 262144,
         "port": 11442,
         "health": "/v1/models",
+        "status": "/status",
         "program": "${LOCALAPPDATA}/Programs/Strata/control/python/python.exe",
         "args": [
           "-B",
@@ -62,6 +64,7 @@
         "context": 131072,
         "port": 11443,
         "health": "/v1/models",
+        "status": "/status",
         "program": "${LOCALAPPDATA}/Programs/Strata/control/python/python.exe",
         "args": [
           "-B",
@@ -85,6 +88,7 @@
         "context": 262144,
         "port": 11444,
         "health": "/v1/models",
+        "status": "/status",
         "program": "${LOCALAPPDATA}/Programs/Strata/control/python/python.exe",
         "args": [
           "-B",
@@ -115,6 +119,7 @@
         "context": 131072,
         "port": 11445,
         "health": "/v1/models",
+        "status": "/status",
         "program": "${LOCALAPPDATA}/Programs/Strata/control/python/python.exe",
         "args": [
           "-B",
@@ -141,6 +146,7 @@
         "context": 262144,
         "port": 11446,
         "health": "/v1/models",
+        "status": "/status",
         "program": "${LOCALAPPDATA}/Programs/Strata/control/python/python.exe",
         "args": [
           "-B",
@@ -174,6 +180,7 @@
         "context": 131072,
         "port": 11447,
         "health": "/health",
+        "status": "/slots",
         "program": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/llama-server.exe",
         "args": [
           "-m",
@@ -219,6 +226,8 @@
           "100",
           "--no-ui",
           "--offline",
+          "--sleep-idle-seconds",
+          "-1",
           "--jinja",
           "--temp",
           "1.0",
@@ -241,6 +250,7 @@
         "context": 262144,
         "port": 11448,
         "health": "/health",
+        "status": "/slots",
         "program": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/llama-server.exe",
         "args": [
           "-m",
@@ -286,6 +296,8 @@
           "100",
           "--no-ui",
           "--offline",
+          "--sleep-idle-seconds",
+          "-1",
           "--jinja",
           "--temp",
           "1.0",

@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonValue>
 #include <QNetworkReply>
 #include <QRegularExpression>
 
@@ -18,6 +19,9 @@ namespace {
 constexpr int kBatchPort = 11436;                 // used by the start-....cmd files
 constexpr qint64 kFreeTimeoutMs = 30'000;
 constexpr qint64 kLoadTimeoutMs = 300'000;
+constexpr int kSpeedIntervalMs = 500;
+constexpr qint64 kSpeedWindowMs = 2'000;          // the current speed is measured over this time
+constexpr qint64 kHistoryMs = 180'000;
 const QString kOllama = QStringLiteral("http://127.0.0.1:11434");
 
 QString processName(DWORD pid)
@@ -74,6 +78,8 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
 {
     m_network.setTransferTimeout(10'000);
     connect(&m_timer, &QTimer::timeout, this, [this] { if (m_tick) m_tick(); });
+    connect(&m_speedTimer, &QTimer::timeout, this, &ModelSwitcher::updateSpeed);
+    m_clock.start();
 
     // The config folder is next to the program or in a folder above it.
     QDir dir(QCoreApplication::applicationDirPath());
@@ -101,6 +107,9 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
 
 ModelSwitcher::~ModelSwitcher()
 {
+    m_speedTimer.stop();
+    if (m_speedReply)
+        m_speedReply->disconnect(this);
     if (m_process)
         m_process->disconnect(this);
     closeJob();
@@ -110,7 +119,7 @@ ModelSwitcher::~ModelSwitcher()
 
 void ModelSwitcher::activate(const QString &id)
 {
-    if (!m_configs.contains(id) || m_state == Ejecting || (id == m_activeId && m_state != Failed))
+    if (!m_configs.contains(id) || (m_state != Idle && m_state != Failed))
         return;
     m_nextId = id;
     freeMemory();
@@ -118,7 +127,7 @@ void ModelSwitcher::activate(const QString &id)
 
 void ModelSwitcher::eject()
 {
-    if (m_state == Ejecting)
+    if (!loaded())
         return;
     m_nextId.clear();
     freeMemory();
@@ -134,6 +143,7 @@ void ModelSwitcher::set(State state, const QString &message)
 void ModelSwitcher::fail(const QString &message)
 {
     m_timer.stop();
+    stopSpeed();
     if (m_process)
         m_process->disconnect(this);
     closeJob();
@@ -146,6 +156,7 @@ void ModelSwitcher::fail(const QString &message)
 void ModelSwitcher::freeMemory()
 {
     m_timer.stop();
+    stopSpeed();
     m_activeId.clear();
     set(Ejecting, tr("Ejecting..."));
     if (m_process) {
@@ -279,12 +290,115 @@ void ModelSwitcher::checkHealth()
             return;
         m_timer.stop();
         set(Ready, tr("%1 is ready").arg(label()));
+        startSpeed();
     });
 }
 
 void ModelSwitcher::serverStopped()
 {
     fail(tr("%1 stopped. %2").arg(label(), lastLogLine()));
+}
+
+void ModelSwitcher::startSpeed()
+{
+    m_history.clear();
+    m_speedTimer.start(kSpeedIntervalMs);
+    emit speedChanged();
+}
+
+// The graph keeps its last values until the next model is ready.
+void ModelSwitcher::stopSpeed()
+{
+    m_speedTimer.stop();
+    if (m_speedReply) {
+        m_speedReply->disconnect(this);
+        connect(m_speedReply, &QNetworkReply::finished, m_speedReply, &QObject::deleteLater);
+        m_speedReply->abort();
+        m_speedReply = nullptr;
+    }
+    m_written.clear();
+    m_speed = 0;
+    emit speedChanged();
+}
+
+void ModelSwitcher::updateSpeed()
+{
+    const qint64 now = m_clock.elapsed();
+    // llama-server answers late while it reads a long prompt; nothing is being written then.
+    if (m_speedReply && now - m_askedAt > kSpeedWindowMs) {
+        m_written.clear();
+        m_speed = 0;
+    }
+    m_history.append({now, m_speed});
+    while (now - m_history.first().ms > kHistoryMs)
+        m_history.removeFirst();
+    emit speedChanged();
+
+    if (m_speedReply)
+        return;
+    const QJsonObject config = m_configs.value(m_activeId);
+    m_askedAt = now;
+    m_speedReply = m_network.get(QNetworkRequest(QUrl(QStringLiteral("http://127.0.0.1:%1%2")
+        .arg(config[QStringLiteral("port")].toInt()).arg(config[QStringLiteral("status")].toString()))));
+    connect(m_speedReply, &QNetworkReply::finished, this, [this] {
+        QNetworkReply *reply = std::exchange(m_speedReply, nullptr);
+        reply->deleteLater();
+        readSpeed(reply->readAll());    // no answer counts as not writing
+    });
+}
+
+void ModelSwitcher::readSpeed(const QByteArray &answer)
+{
+    const QJsonDocument document = QJsonDocument::fromJson(answer);
+    if (!document.isArray()) {          // Strata's /status has the speed itself
+        m_speed = document[QStringLiteral("tokens_per_s")].toDouble();
+        return;
+    }
+
+    // llama-server's /slots has the number of tokens written so far.
+    const QJsonValue slot = document[0];
+    const qint64 now = m_clock.elapsed();
+    const int task = slot[QStringLiteral("id_task")].toInt(-1);
+    const double count = slot[QStringLiteral("next_token")][0][QStringLiteral("n_decoded")].toDouble();
+    if (task != m_task || !slot[QStringLiteral("is_processing")].toBool())
+        m_written.clear();
+    m_task = task;
+    m_speed = 0;
+    if (!slot[QStringLiteral("is_processing")].toBool() || count <= 0)
+        return;
+    m_written.append({now, count});
+    while (now - m_written.first().ms > kSpeedWindowMs + kSpeedIntervalMs)
+        m_written.removeFirst();
+    const Sample &first = m_written.first();
+    if (now > first.ms)
+        m_speed = qMax(0.0, (count - first.value) * 1000.0 / double(now - first.ms));
+}
+
+double ModelSwitcher::averageSpeed() const
+{
+    double sum = 0;
+    int writing = 0;
+    for (const Sample &sample : m_history) {
+        if (sample.value > 0) {
+            sum += sample.value;
+            ++writing;
+        }
+    }
+    return writing ? sum / writing : 0;
+}
+
+QList<QPointF> ModelSwitcher::speedHistory() const
+{
+    QList<QPointF> points;
+    points.reserve(m_history.size());
+    for (const Sample &sample : m_history)
+        points.append({double(m_history.last().ms - sample.ms) / 1000.0, sample.value});
+    return points;
+}
+
+int ModelSwitcher::historySeconds() const
+{
+    return int(kHistoryMs / 1000);
 }
 
 void ModelSwitcher::closeJob()

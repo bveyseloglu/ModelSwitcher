@@ -57,6 +57,7 @@
     <QtRcc Include="qml.qrc" />
     <None Include="qml\Main.qml" />
     <None Include="qml\ModelRow.qml" />
+    <None Include="qml\SpeedGraph.qml" />
     <None Include="qml\Theme.qml" />
     <None Include="qml\qmldir" />
     <None Include="qml\ConfigButton.qml" />

@@ -4,6 +4,7 @@
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QObject>
+#include <QPointF>
 #include <QProcess>
 #include <QTimer>
 #include <QVariantList>
@@ -17,6 +18,11 @@ class ModelSwitcher : public QObject
     Q_PROPERTY(QString activeId READ activeId NOTIFY changed)
     Q_PROPERTY(State state READ state NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
+    Q_PROPERTY(bool loaded READ loaded NOTIFY changed)
+    Q_PROPERTY(double speed READ speed NOTIFY speedChanged)
+    Q_PROPERTY(double averageSpeed READ averageSpeed NOTIFY speedChanged)
+    Q_PROPERTY(QList<QPointF> speedHistory READ speedHistory NOTIFY speedChanged)
+    Q_PROPERTY(int historySeconds READ historySeconds CONSTANT)
 
 public:
     enum State { Idle, Ejecting, Loading, Ready, Failed };
@@ -29,12 +35,18 @@ public:
     QString activeId() const { return m_activeId; }
     State state() const { return m_state; }
     QString message() const { return m_message; }
+    bool loaded() const { return m_state == Loading || m_state == Ready; }  // there is a model to eject
+    double speed() const { return m_speed; }                                // tokens per second right now
+    double averageSpeed() const;                                            // over the time spent writing
+    QList<QPointF> speedHistory() const;                                    // x: seconds ago, y: tokens per second
+    int historySeconds() const;
 
     Q_INVOKABLE void activate(const QString &id);
     Q_INVOKABLE void eject();
 
 signals:
     void changed();
+    void speedChanged();
 
 private:
     void set(State state, const QString &message);
@@ -45,6 +57,10 @@ private:
     void startServer();
     void checkHealth();
     void serverStopped();
+    void startSpeed();
+    void stopSpeed();
+    void updateSpeed();
+    void readSpeed(const QByteArray &answer);
     void closeJob();
     QString expand(QString text) const;
     QString label() const;
@@ -64,4 +80,14 @@ private:
     QTimer m_timer;
     std::function<void()> m_tick;
     QElapsedTimer m_since;
+
+    struct Sample { qint64 ms; double value; };
+    QTimer m_speedTimer;
+    QElapsedTimer m_clock;
+    QNetworkReply *m_speedReply = nullptr;
+    qint64 m_askedAt = 0;
+    double m_speed = 0;
+    QList<Sample> m_history;    // tokens per second, oldest first
+    QList<Sample> m_written;    // token counts of the current reply (llama-server)
+    int m_task = -1;            // the reply that m_written belongs to
 };

@@ -75,6 +75,10 @@ ApplicationWindow {
             }
         }
 
+        SpeedGraph {
+            Layout.fillWidth: true
+        }
+
         RowLayout {
             Layout.leftMargin: 10
             spacing: 8
@@ -113,11 +117,11 @@ ApplicationWindow {
                 id: ejectButton
 
                 text: qsTr("Eject")
-                enabled: Switcher.state !== Switcher.Ejecting
+                enabled: Switcher.loaded
                 font.pixelSize: 12
                 onClicked: Switcher.eject()
 
-                ToolTip.visible: hovered
+                ToolTip.visible: hovered && enabled
                 ToolTip.delay: 600
                 ToolTip.text: qsTr("Unload the model. Closing the window does the same.")
 
@@ -132,7 +136,7 @@ ApplicationWindow {
                     implicitWidth: 68
                     implicitHeight: 28
                     radius: 6
-                    color: ejectButton.hovered ? Theme.controlHover : Theme.control
+                    color: ejectButton.hovered && ejectButton.enabled ? Theme.controlHover : Theme.control
                     border.width: ejectButton.visualFocus ? 1 : 0
                     border.color: Theme.text
                 }

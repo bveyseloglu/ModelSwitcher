@@ -35,6 +35,7 @@
  "log": "${APP}/logs/qwen4-q4-strata-256k.engine.log",
  "lib_dirs": [],
  "port": 8080,
+ "idle_unload_s": 0,
  "drafting": "off",
  "effort": "high",
  "thinking": "on",

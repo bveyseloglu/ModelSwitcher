@@ -13,11 +13,11 @@ Button {
     font.pixelSize: 13
     font.weight: Font.DemiBold
     padding: 0
-    enabled: Switcher.state !== Switcher.Ejecting
+    enabled: Switcher.state === Switcher.Idle || Switcher.state === Switcher.Failed
     onClicked: Switcher.activate(modelData.id)
     Accessible.name: qsTr("%1, %2 tokens per second").arg(modelData.label).arg(text)
 
-    ToolTip.visible: hovered
+    ToolTip.visible: hovered && enabled
     ToolTip.delay: 600
     ToolTip.text: qsTr("Load %1").arg(modelData.label)
 
@@ -32,7 +32,7 @@ Button {
     background: Rectangle {
         implicitHeight: 28
         radius: 6
-        color: button.ready ? Theme.accent : button.hovered ? Theme.controlHover : Theme.control
+        color: button.ready ? Theme.accent : button.hovered && button.enabled ? Theme.controlHover : Theme.control
         border.width: button.visualFocus || (button.active && !button.ready) ? 1 : 0
         border.color: button.visualFocus ? Theme.text : Theme.busy
     }
