@@ -12,6 +12,7 @@ Rectangle {
     readonly property real peak: history.reduce((highest, sample) => Math.max(highest, sample.y), 0)
     readonly property int scaleTop: Math.max(20, Math.ceil(peak / 20) * 20)
     readonly property bool writing: Switcher.speed > 0
+    readonly property int minutes: Switcher.historySeconds / 60
 
     function pointAt(sample) {
         return Qt.point(plot.width * (1 - sample.x / Switcher.historySeconds), plot.height * (1 - sample.y / scaleTop))
@@ -48,8 +49,8 @@ Rectangle {
 
             Label {
                 Layout.alignment: Qt.AlignBaseline
-                text: Switcher.averageSpeed > 0 ? qsTr("3 min average %1").arg(Switcher.averageSpeed.toFixed(1))
-                                                : qsTr("3 min average –")
+                text: Switcher.averageSpeed > 0 ? qsTr("%1 min average %2").arg(root.minutes).arg(Switcher.averageSpeed.toFixed(1))
+                                                : qsTr("%1 min average –").arg(root.minutes)
                 font.pixelSize: 11
                 color: Theme.dim
             }
@@ -61,7 +62,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 64
             Accessible.role: Accessible.Chart
-            Accessible.name: qsTr("Write speed over the last 3 minutes")
+            Accessible.name: qsTr("Write speed over the last %1 minutes").arg(root.minutes)
 
             Repeater {
                 model: 3
@@ -120,15 +121,59 @@ Rectangle {
             }
         }
 
-        RowLayout {
+        // Time axis, with the time frames in the middle.
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: 16
+
             Label {
-                Layout.fillWidth: true
-                text: qsTr("3 min ago")
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("%1 min ago").arg(root.minutes)
                 font.pixelSize: 10
                 color: Theme.dim
             }
 
+            Row {
+                anchors.centerIn: parent
+                spacing: 2
+
+                Repeater {
+                    model: [3, 5, 10, 30]
+
+                    AbstractButton {
+                        id: frame
+
+                        required property int modelData
+                        readonly property bool selected: modelData === root.minutes
+
+                        width: 30
+                        height: 16
+                        text: qsTr("%1m").arg(modelData)
+                        onClicked: Switcher.historySeconds = modelData * 60
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.checked: selected
+                        Accessible.name: qsTr("Show the last %1 minutes").arg(modelData)
+
+                        contentItem: Text {
+                            text: frame.text
+                            font.pixelSize: 10
+                            font.weight: frame.selected ? Font.DemiBold : Font.Normal
+                            color: frame.selected || frame.hovered ? Theme.text : Theme.dim
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            radius: 5
+                            color: frame.selected ? Theme.glassStart : "transparent"
+                            border.width: frame.selected || frame.visualFocus ? 1 : 0
+                            border.color: frame.visualFocus ? Theme.text : Theme.glassEdgeOff
+                        }
+                    }
+                }
+            }
+
             Label {
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 text: qsTr("now")
                 font.pixelSize: 10
                 color: Theme.dim

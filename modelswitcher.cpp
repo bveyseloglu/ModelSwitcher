@@ -15,6 +15,7 @@
 #include <iphlpapi.h>
 #include <tlhelp32.h>
 
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -24,7 +25,8 @@ constexpr qint64 kFreeTimeoutMs = 30'000;
 constexpr qint64 kLoadTimeoutMs = 300'000;
 constexpr int kSpeedIntervalMs = 1'000;
 constexpr qint64 kSpeedWindowMs = 2'000;          // the current speed is measured over this time
-constexpr qint64 kHistoryMs = 180'000;
+constexpr qint64 kHistoryMs = 1'800'000;           // the longest time frame of the graph
+constexpr int kMaxPoints = 300;                    // in the graph
 constexpr int kMinSessionSamples = 3;             // seconds of writing before the average counts
 constexpr int kUsageIntervalMs = 1'000;
 const QString kOllama = QStringLiteral("http://127.0.0.1:11434");
@@ -520,31 +522,57 @@ QString ModelSwitcher::lastUsedPath() const
     return m_root + QStringLiteral("/logs/last-used.txt");
 }
 
+// The first sample in the selected time frame.
+QList<ModelSwitcher::Sample>::const_iterator ModelSwitcher::historyBegin() const
+{
+    if (m_history.isEmpty())
+        return m_history.cend();
+    const qint64 start = m_history.last().ms - m_historySeconds * 1000LL;
+    return std::find_if(m_history.cbegin(), m_history.cend(), [start](const Sample &sample) { return sample.ms >= start; });
+}
+
 double ModelSwitcher::averageSpeed() const
 {
     double sum = 0;
     int writing = 0;
-    for (const Sample &sample : m_history) {
-        if (sample.value > 0) {
-            sum += sample.value;
+    for (auto sample = historyBegin(); sample != m_history.cend(); ++sample) {
+        if (sample->value > 0) {
+            sum += sample->value;
             ++writing;
         }
     }
     return writing ? sum / writing : 0;
 }
 
+// Long time frames have more samples than the graph has pixels, so neighbours are averaged into one point.
 QList<QPointF> ModelSwitcher::speedHistory() const
 {
     QList<QPointF> points;
-    points.reserve(m_history.size());
-    for (const Sample &sample : m_history)
-        points.append({double(m_history.last().ms - sample.ms) / 1000.0, sample.value});
+    const qint64 step = (m_historySeconds + kMaxPoints - 1) / kMaxPoints * 1000LL;
+    for (auto sample = historyBegin(); sample != m_history.cend();) {
+        // Groups start at fixed times, so the points don't change while the graph moves.
+        const qint64 group = sample->ms / step;
+        double age = 0;
+        double value = 0;
+        int count = 0;
+        do {
+            age += double(m_history.last().ms - sample->ms) / 1000.0;
+            value += sample->value;
+            ++count;
+            ++sample;
+        } while (step > kSpeedIntervalMs && sample != m_history.cend() && sample->ms / step == group);
+        points.append({age / count, value / count});
+    }
     return points;
 }
 
-int ModelSwitcher::historySeconds() const
+void ModelSwitcher::setHistorySeconds(int seconds)
 {
-    return int(kHistoryMs / 1000);
+    seconds = qBound(1, seconds, int(kHistoryMs / 1000));
+    if (seconds == m_historySeconds)
+        return;
+    m_historySeconds = seconds;
+    emit speedChanged();
 }
 
 void ModelSwitcher::updateUsage()

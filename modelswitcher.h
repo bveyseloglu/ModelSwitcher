@@ -26,7 +26,7 @@ class ModelSwitcher : public QObject
     Q_PROPERTY(double speed READ speed NOTIFY speedChanged)
     Q_PROPERTY(double averageSpeed READ averageSpeed NOTIFY speedChanged)
     Q_PROPERTY(QList<QPointF> speedHistory READ speedHistory NOTIFY speedChanged)
-    Q_PROPERTY(int historySeconds READ historySeconds CONSTANT)
+    Q_PROPERTY(int historySeconds READ historySeconds WRITE setHistorySeconds NOTIFY speedChanged)
     Q_PROPERTY(QVariantMap recordedSpeeds READ recordedSpeeds NOTIFY recordedSpeedsChanged)
     Q_PROPERTY(int cpuPercent READ cpuPercent NOTIFY usageChanged)
     Q_PROPERTY(int gpuPercent READ gpuPercent NOTIFY usageChanged)
@@ -47,9 +47,10 @@ public:
     QString message() const { return m_message; }
     bool loaded() const { return m_state == Loading || m_state == Ready; }  // there is a model to eject
     double speed() const { return m_speed; }                                // tokens per second right now
-    double averageSpeed() const;                                            // over the time spent writing
+    double averageSpeed() const;                                            // over the time spent writing in the last historySeconds
     QList<QPointF> speedHistory() const;                                    // x: seconds ago, y: tokens per second
-    int historySeconds() const;
+    int historySeconds() const { return m_historySeconds; }                 // time frame of the graph and the average
+    void setHistorySeconds(int seconds);
     QVariantMap recordedSpeeds() const { return m_recordedSpeeds; }         // setup id: average tokens per second in its last session
     // Usage of the whole computer by all programs; -1 when there is no reading.
     int cpuPercent() const { return m_cpuPercent; }
@@ -66,6 +67,8 @@ signals:
     void recordedSpeedsChanged();
 
 private:
+    struct Sample { qint64 ms; double value; };
+
     void set(State state, const QString &message);
     void fail(const QString &message);
     void freeMemory();
@@ -85,6 +88,7 @@ private:
     void loadLastUsed();
     void saveLastUsed();
     QString lastUsedPath() const;
+    QList<Sample>::const_iterator historyBegin() const;
     void updateUsage();
     void closeJob();
     QString expand(QString text) const;
@@ -112,13 +116,13 @@ private:
     int m_gpuPercent = -1;
     int m_memoryPercent = -1;
 
-    struct Sample { qint64 ms; double value; };
     QTimer m_speedTimer;
     QElapsedTimer m_clock;
     QNetworkReply *m_speedReply = nullptr;
     qint64 m_askedAt = 0;
     double m_speed = 0;
-    QList<Sample> m_history;    // tokens per second, oldest first
+    QList<Sample> m_history;    // tokens per second, oldest first; always the longest time frame
+    int m_historySeconds = 180;
     QList<Sample> m_written;    // token counts of the current reply (llama-server)
     int m_task = -1;            // the reply that m_written belongs to
     double m_sessionSum = 0;    // speeds since the model was loaded, one per second of writing
