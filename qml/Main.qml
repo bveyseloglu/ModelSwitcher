@@ -31,7 +31,7 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: qsTr("Average tok/s")
+                text: qsTr("Latest tok/s")
                 font.pixelSize: 11
                 color: Theme.dim
             }
@@ -77,6 +77,46 @@ ApplicationWindow {
 
         SpeedGraph {
             Layout.fillWidth: true
+        }
+
+        RowLayout {
+            Layout.leftMargin: 10
+            Layout.rightMargin: 10
+
+            Repeater {
+                model: [qsTr("CPU"), qsTr("GPU"), qsTr("Memory")]
+
+                RowLayout {
+                    id: usage
+
+                    required property string modelData
+                    required property int index
+                    readonly property int percent: [Switcher.cpuPercent, Switcher.gpuPercent, Switcher.memoryPercent][index]
+
+                    Layout.fillWidth: index > 0
+                    spacing: 5
+
+                    Item {
+                        Layout.fillWidth: true
+                        visible: usage.index > 0
+                    }
+
+                    Label {
+                        text: usage.modelData
+                        font.pixelSize: 11
+                        color: Theme.dim
+                    }
+
+                    Label {
+                        Layout.preferredWidth: 30   // room for 100%, so the names don't move
+                        text: usage.percent < 0 ? "–" : qsTr("%1%").arg(usage.percent)
+                        horizontalAlignment: Text.AlignRight
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        color: Theme.text
+                    }
+                }
+            }
         }
 
         RowLayout {

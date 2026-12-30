@@ -8,20 +8,25 @@
 #include <QJsonValue>
 #include <QNetworkReply>
 #include <QRegularExpression>
+#include <QSaveFile>
 
 #include <winsock2.h>
 #include <windows.h>
 #include <iphlpapi.h>
 #include <tlhelp32.h>
 
+#include <numeric>
+
 namespace {
 
 constexpr int kBatchPort = 11436;                 // used by the start-....cmd files
 constexpr qint64 kFreeTimeoutMs = 30'000;
 constexpr qint64 kLoadTimeoutMs = 300'000;
-constexpr int kSpeedIntervalMs = 500;
+constexpr int kSpeedIntervalMs = 1'000;
 constexpr qint64 kSpeedWindowMs = 2'000;          // the current speed is measured over this time
 constexpr qint64 kHistoryMs = 180'000;
+constexpr int kMinReplySamples = 3;               // shorter replies are too short to measure
+constexpr int kUsageIntervalMs = 1'000;
 const QString kOllama = QStringLiteral("http://127.0.0.1:11434");
 
 QString processName(DWORD pid)
@@ -72,6 +77,57 @@ QString runningEngine()
     return found;
 }
 
+// The usage readers return -1 when there is no reading.
+
+// Average over all cores since the previous call.
+int readCpuPercent()
+{
+    static quint64 lastIdle = 0;
+    static quint64 lastTotal = 0;
+    FILETIME idleTime, kernelTime, userTime;
+    if (!GetSystemTimes(&idleTime, &kernelTime, &userTime))
+        return -1;
+    const auto ticks = [](const FILETIME &time) { return quint64(time.dwHighDateTime) << 32 | time.dwLowDateTime; };
+    const quint64 idle = ticks(idleTime);
+    const quint64 total = ticks(kernelTime) + ticks(userTime);  // the kernel time includes the idle time
+    const quint64 idleSpan = idle - std::exchange(lastIdle, idle);
+    const quint64 previousTotal = std::exchange(lastTotal, total);
+    if (previousTotal == 0 || total <= previousTotal)
+        return -1;
+    return qBound(0, qRound(100.0 - 100.0 * double(idleSpan) / double(total - previousTotal)), 100);
+}
+
+// The first NVIDIA card, read through NVML, which is installed with the NVIDIA driver.
+int readGpuPercent()
+{
+    struct Utilization { unsigned int gpu, memory; };
+    using Init = int (*)();
+    using GetHandle = int (*)(unsigned int, void **);
+    using GetUtilization = int (*)(void *, Utilization *);
+    static GetUtilization getUtilization = nullptr;
+    static void *const device = []() -> void * {
+        const HMODULE nvml = LoadLibraryExW(L"nvml.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+        if (!nvml)
+            return nullptr;
+        const auto init = reinterpret_cast<Init>(GetProcAddress(nvml, "nvmlInit_v2"));
+        const auto getHandle = reinterpret_cast<GetHandle>(GetProcAddress(nvml, "nvmlDeviceGetHandleByIndex_v2"));
+        getUtilization = reinterpret_cast<GetUtilization>(GetProcAddress(nvml, "nvmlDeviceGetUtilizationRates"));
+        void *handle = nullptr;
+        if (!init || !getHandle || !getUtilization || init() != 0 || getHandle(0, &handle) != 0)
+            return nullptr;
+        return handle;
+    }();
+    Utilization utilization{};
+    return device && getUtilization(device, &utilization) == 0 ? int(utilization.gpu) : -1;
+}
+
+int readMemoryPercent()
+{
+    MEMORYSTATUSEX status{};
+    status.dwLength = sizeof(status);
+    return GlobalMemoryStatusEx(&status) ? int(status.dwMemoryLoad) : -1;
+}
+
 } // namespace
 
 ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
@@ -80,6 +136,9 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
     connect(&m_timer, &QTimer::timeout, this, [this] { if (m_tick) m_tick(); });
     connect(&m_speedTimer, &QTimer::timeout, this, &ModelSwitcher::updateSpeed);
     m_clock.start();
+    connect(&m_usageTimer, &QTimer::timeout, this, &ModelSwitcher::updateUsage);
+    m_usageTimer.start(kUsageIntervalMs);
+    updateUsage();
 
     // The config folder is next to the program or in a folder above it.
     QDir dir(QCoreApplication::applicationDirPath());
@@ -102,11 +161,13 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
         for (const QJsonValue &config : configs)
             m_configs.insert(config[QStringLiteral("id")].toString(), config.toObject());
     }
+    loadRecordedSpeeds();
     set(Idle, tr("No model loaded"));
 }
 
 ModelSwitcher::~ModelSwitcher()
 {
+    recordSpeed();
     m_speedTimer.stop();
     if (m_speedReply)
         m_speedReply->disconnect(this);
@@ -309,6 +370,7 @@ void ModelSwitcher::startSpeed()
 // The graph keeps its last values until the next model is ready.
 void ModelSwitcher::stopSpeed()
 {
+    recordSpeed();
     m_speedTimer.stop();
     if (m_speedReply) {
         m_speedReply->disconnect(this);
@@ -332,6 +394,10 @@ void ModelSwitcher::updateSpeed()
     m_history.append({now, m_speed});
     while (now - m_history.first().ms > kHistoryMs)
         m_history.removeFirst();
+    if (m_speed > 0)
+        m_replySpeeds.append(m_speed);
+    else
+        recordSpeed();
     emit speedChanged();
 
     if (m_speedReply)
@@ -367,11 +433,44 @@ void ModelSwitcher::readSpeed(const QByteArray &answer)
     if (!slot[QStringLiteral("is_processing")].toBool() || count <= 0)
         return;
     m_written.append({now, count});
-    while (now - m_written.first().ms > kSpeedWindowMs + kSpeedIntervalMs)
+    while (now - m_written.first().ms > kSpeedWindowMs + kSpeedIntervalMs / 2)
         m_written.removeFirst();
     const Sample &first = m_written.first();
     if (now > first.ms)
         m_speed = qMax(0.0, (count - first.value) * 1000.0 / double(now - first.ms));
+}
+
+// Called when a reply ends: keeps its average speed for the model's button, also after a restart.
+void ModelSwitcher::recordSpeed()
+{
+    const QList<double> speeds = std::exchange(m_replySpeeds, {});
+    if (speeds.size() < kMinReplySamples || m_activeId.isEmpty())
+        return;
+    m_recordedSpeeds[m_activeId] = std::accumulate(speeds.begin(), speeds.end(), 0.0) / double(speeds.size());
+    emit recordedSpeedsChanged();
+
+    QSaveFile file(recordedSpeedsPath());
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(QJsonDocument(QJsonObject::fromVariantMap(m_recordedSpeeds)).toJson());
+        file.commit();
+    }
+}
+
+void ModelSwitcher::loadRecordedSpeeds()
+{
+    QFile file(recordedSpeedsPath());
+    if (!file.open(QIODevice::ReadOnly))
+        return;     // nothing recorded yet
+    const QJsonObject speeds = QJsonDocument::fromJson(file.readAll()).object();
+    for (auto it = speeds.begin(); it != speeds.end(); ++it) {
+        if (m_configs.contains(it.key()) && it.value().toDouble() > 0)
+            m_recordedSpeeds.insert(it.key(), it.value().toDouble());
+    }
+}
+
+QString ModelSwitcher::recordedSpeedsPath() const
+{
+    return m_root + QStringLiteral("/logs/speeds.json");
 }
 
 double ModelSwitcher::averageSpeed() const
@@ -399,6 +498,14 @@ QList<QPointF> ModelSwitcher::speedHistory() const
 int ModelSwitcher::historySeconds() const
 {
     return int(kHistoryMs / 1000);
+}
+
+void ModelSwitcher::updateUsage()
+{
+    m_cpuPercent = readCpuPercent();
+    m_gpuPercent = readGpuPercent();
+    m_memoryPercent = readMemoryPercent();
+    emit usageChanged();
 }
 
 void ModelSwitcher::closeJob()

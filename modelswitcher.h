@@ -8,6 +8,7 @@
 #include <QProcess>
 #include <QTimer>
 #include <QVariantList>
+#include <QVariantMap>
 #include <functional>
 
 // Runs at most one model server at a time. The servers and their settings are listed in config/models.json.
@@ -23,6 +24,10 @@ class ModelSwitcher : public QObject
     Q_PROPERTY(double averageSpeed READ averageSpeed NOTIFY speedChanged)
     Q_PROPERTY(QList<QPointF> speedHistory READ speedHistory NOTIFY speedChanged)
     Q_PROPERTY(int historySeconds READ historySeconds CONSTANT)
+    Q_PROPERTY(QVariantMap recordedSpeeds READ recordedSpeeds NOTIFY recordedSpeedsChanged)
+    Q_PROPERTY(int cpuPercent READ cpuPercent NOTIFY usageChanged)
+    Q_PROPERTY(int gpuPercent READ gpuPercent NOTIFY usageChanged)
+    Q_PROPERTY(int memoryPercent READ memoryPercent NOTIFY usageChanged)
 
 public:
     enum State { Idle, Ejecting, Loading, Ready, Failed };
@@ -40,6 +45,11 @@ public:
     double averageSpeed() const;                                            // over the time spent writing
     QList<QPointF> speedHistory() const;                                    // x: seconds ago, y: tokens per second
     int historySeconds() const;
+    QVariantMap recordedSpeeds() const { return m_recordedSpeeds; }         // setup id: tokens per second in its last reply
+    // Usage of the whole computer by all programs; -1 when there is no reading.
+    int cpuPercent() const { return m_cpuPercent; }
+    int gpuPercent() const { return m_gpuPercent; }
+    int memoryPercent() const { return m_memoryPercent; }
 
     Q_INVOKABLE void activate(const QString &id);
     Q_INVOKABLE void eject();
@@ -47,6 +57,8 @@ public:
 signals:
     void changed();
     void speedChanged();
+    void usageChanged();
+    void recordedSpeedsChanged();
 
 private:
     void set(State state, const QString &message);
@@ -61,6 +73,10 @@ private:
     void stopSpeed();
     void updateSpeed();
     void readSpeed(const QByteArray &answer);
+    void loadRecordedSpeeds();
+    void recordSpeed();
+    QString recordedSpeedsPath() const;
+    void updateUsage();
     void closeJob();
     QString expand(QString text) const;
     QString label() const;
@@ -81,6 +97,11 @@ private:
     std::function<void()> m_tick;
     QElapsedTimer m_since;
 
+    QTimer m_usageTimer;
+    int m_cpuPercent = -1;
+    int m_gpuPercent = -1;
+    int m_memoryPercent = -1;
+
     struct Sample { qint64 ms; double value; };
     QTimer m_speedTimer;
     QElapsedTimer m_clock;
@@ -90,4 +111,6 @@ private:
     QList<Sample> m_history;    // tokens per second, oldest first
     QList<Sample> m_written;    // token counts of the current reply (llama-server)
     int m_task = -1;            // the reply that m_written belongs to
+    QList<double> m_replySpeeds;    // one speed per second of the current reply
+    QVariantMap m_recordedSpeeds;
 };

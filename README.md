@@ -5,12 +5,13 @@ Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`
 - **128K / 256K buttons** load that model. They are off while a model is loaded: eject it first.
 - **Eject** frees the memory. Closing the window does the same. It is off when no model is loaded.
 - **Graph:** the write speed over the last 3 minutes, the speed right now, and the average over the time spent writing. It drops to 0 while the model reads a prompt or waits.
+- **CPU, GPU, Memory:** how much of the processor, the NVIDIA card and the RAM is in use by all programs. These and the graph are updated every second.
 - A loaded model stays loaded until you eject it. Idle unloading is set to off for both engines.
 - In OpenCode, pick the same model under **Model Switcher**. Each setup has its own port, so picking one that isn't loaded gives a connection error instead of an answer from the wrong model.
 
 Loading a model also stops a server started by the old `start-...cmd` files (port 11436) and unloads Ollama's models. Ollama itself keeps running.
 
-The speed on each button is the average write speed of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens.
+The speed on each button is the average write speed of the last reply from that setup that took at least about 3 seconds to write. Until there is one, it is the `speed` from `config\models.json`: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens.
 
 ## Files
 
@@ -19,7 +20,7 @@ The speed on each button is the average write speed of three 512-token replies w
 | `config\models.json` | The list of models: names, speeds, ports, server commands. Restart the app after a change; no rebuild needed. |
 | `config\*.json` (others) | Strata's settings for each setup |
 | `models\qwen4-q4` | Extra files Strata needs for `qwen4:latest`. The large files are hard links, so they take no extra space. |
-| `logs` | Output of each model server |
+| `logs` | Output of each model server, and the last speed of each setup (`speeds.json`; delete it to go back to the original speeds) |
 
 If a port or a model ID changes, change it in `%USERPROFILE%\.config\opencode\opencode.json` too.
 

@@ -9,7 +9,7 @@ Button {
     readonly property bool active: Switcher.activeId === modelData.id
     readonly property bool ready: active && Switcher.state === Switcher.Ready
 
-    text: Math.round(modelData.speed)
+    text: Math.round(Switcher.recordedSpeeds[modelData.id] ?? modelData.speed)
     font.pixelSize: 13
     font.weight: Font.DemiBold
     padding: 0
