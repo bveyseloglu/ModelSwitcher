@@ -1,0 +1,39 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import ModelSwitcher
+
+Button {
+    id: button
+
+    required property var modelData
+    readonly property bool active: Switcher.activeId === modelData.id
+    readonly property bool ready: active && Switcher.state === Switcher.Ready
+
+    text: Math.round(modelData.speed)
+    font.pixelSize: 13
+    font.weight: Font.DemiBold
+    padding: 0
+    enabled: Switcher.state !== Switcher.Ejecting
+    onClicked: Switcher.activate(modelData.id)
+    Accessible.name: qsTr("%1, %2 tokens per second").arg(modelData.label).arg(text)
+
+    ToolTip.visible: hovered
+    ToolTip.delay: 600
+    ToolTip.text: qsTr("Load %1").arg(modelData.label)
+
+    contentItem: Text {
+        text: button.text
+        font: button.font
+        color: button.ready ? Theme.accentText : button.active ? Theme.busy : button.enabled ? Theme.text : Theme.dim
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    background: Rectangle {
+        implicitHeight: 28
+        radius: 6
+        color: button.ready ? Theme.accent : button.hovered ? Theme.controlHover : Theme.control
+        border.width: button.visualFocus || (button.active && !button.ready) ? 1 : 0
+        border.color: button.visualFocus ? Theme.text : Theme.busy
+    }
+}

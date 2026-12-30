@@ -1,0 +1,35 @@
+#include "modelswitcher.h"
+
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickStyle>
+#include <QStyleHints>
+#include <qqml.h>
+
+#include <windows.h>
+
+int main(int argc, char *argv[])
+{
+    // One window only: a second start brings the first one to the front.
+    CreateMutexW(nullptr, FALSE, L"Local\\ModelSwitcherApp");
+    if (GetLastError() == ERROR_ALREADY_EXISTS) {
+        if (HWND window = FindWindowW(nullptr, L"Model Switcher")) {
+            ShowWindow(window, SW_RESTORE);
+            SetForegroundWindow(window);
+        }
+        return 0;
+    }
+
+    QGuiApplication app(argc, argv);
+    QQuickStyle::setStyle(QStringLiteral("Basic"));
+    app.styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+
+    ModelSwitcher switcher;
+    qmlRegisterSingletonInstance("ModelSwitcher", 1, 0, "Switcher", &switcher);
+
+    QQmlApplicationEngine engine;
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+                     [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+    engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+    return app.exec();
+}

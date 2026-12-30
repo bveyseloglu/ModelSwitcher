@@ -1,0 +1,26 @@
+# Model Switcher
+
+Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`.
+
+- **128K / 256K buttons** load that model. A model that is already loaded is ejected first.
+- **Eject** frees the memory. Closing the window does the same.
+- In OpenCode, pick the same model under **Model Switcher**. Each setup has its own port, so picking one that isn't loaded gives a connection error instead of an answer from the wrong model.
+
+Loading or ejecting also stops a server started by the old `start-...cmd` files (port 11436) and unloads Ollama's models. Ollama itself keeps running.
+
+The speed on each button is the average write speed of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens.
+
+## Files
+
+| Path | Contents |
+|---|---|
+| `config\models.json` | The list of models: names, speeds, ports, server commands. Restart the app after a change; no rebuild needed. |
+| `config\*.json` (others) | Strata's settings for each setup |
+| `models\qwen4-q4` | Extra files Strata needs for `qwen4:latest`. The large files are hard links, so they take no extra space. |
+| `logs` | Output of each model server |
+
+If a port or a model ID changes, change it in `%USERPROFILE%\.config\opencode\opencode.json` too.
+
+## Build
+
+Open `ModelSwitcher.sln` in Visual Studio 2022 with the Qt VS Tools extension and build Release x64. The Qt folder is set in `ModelSwitcher.vcxproj` (`QtInstall`, now `C:\Qt\qt6.10.1`). The build also copies the Qt files into `bin`.

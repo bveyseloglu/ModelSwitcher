@@ -1,0 +1,11 @@
+# Build output
+bin/
+build/
+.vs/
+*.user
+
+# Server output
+logs/
+
+# Large model files
+models/
