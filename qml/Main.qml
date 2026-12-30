@@ -79,41 +79,58 @@ ApplicationWindow {
             Layout.fillWidth: true
         }
 
-        RowLayout {
-            Layout.leftMargin: 10
-            Layout.rightMargin: 10
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 34
+            radius: 8
+            color: Theme.panel
+            border.color: Theme.line
 
-            Repeater {
-                model: [qsTr("CPU"), qsTr("GPU"), qsTr("Memory")]
+            RowLayout {
+                anchors.fill: parent
+                spacing: 0
 
-                RowLayout {
-                    id: usage
-
-                    required property string modelData
-                    required property int index
-                    readonly property int percent: [Switcher.cpuPercent, Switcher.gpuPercent, Switcher.memoryPercent][index]
-
-                    Layout.fillWidth: index > 0
-                    spacing: 5
+                Repeater {
+                    model: [qsTr("CPU"), qsTr("GPU"), qsTr("Memory")]
 
                     Item {
+                        id: usage
+
+                        required property string modelData
+                        required property int index
+                        readonly property int percent: [Switcher.cpuPercent, Switcher.gpuPercent, Switcher.memoryPercent][index]
+
+                        // The same preferred width for all gives three equal cells.
                         Layout.fillWidth: true
-                        visible: usage.index > 0
-                    }
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 1
 
-                    Label {
-                        text: usage.modelData
-                        font.pixelSize: 11
-                        color: Theme.dim
-                    }
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 1
+                            height: 14
+                            color: Theme.line
+                            visible: usage.index > 0
+                        }
 
-                    Label {
-                        Layout.preferredWidth: 30   // room for 100%, so the names don't move
-                        text: usage.percent < 0 ? "–" : qsTr("%1%").arg(usage.percent)
-                        horizontalAlignment: Text.AlignRight
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
-                        color: Theme.text
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 6
+
+                            Label {
+                                text: usage.modelData
+                                font.pixelSize: 12
+                                color: Theme.dim
+                            }
+
+                            Label {
+                                width: 32   // room for 100%, so the texts don't move
+                                text: usage.percent < 0 ? "–" : qsTr("%1%").arg(usage.percent)
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
+                                color: Theme.text
+                            }
+                        }
                     }
                 }
             }
