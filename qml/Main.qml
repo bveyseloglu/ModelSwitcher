@@ -29,11 +29,8 @@ ApplicationWindow {
             Layout.leftMargin: 10
             spacing: 6
 
-            Label {
+            Item {
                 Layout.fillWidth: true
-                text: qsTr("Latest tok/s")
-                font.pixelSize: 11
-                color: Theme.dim
             }
 
             Repeater {

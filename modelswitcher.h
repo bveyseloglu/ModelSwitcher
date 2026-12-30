@@ -45,7 +45,7 @@ public:
     double averageSpeed() const;                                            // over the time spent writing
     QList<QPointF> speedHistory() const;                                    // x: seconds ago, y: tokens per second
     int historySeconds() const;
-    QVariantMap recordedSpeeds() const { return m_recordedSpeeds; }         // setup id: tokens per second in its last reply
+    QVariantMap recordedSpeeds() const { return m_recordedSpeeds; }         // setup id: average tokens per second in its last session
     // Usage of the whole computer by all programs; -1 when there is no reading.
     int cpuPercent() const { return m_cpuPercent; }
     int gpuPercent() const { return m_gpuPercent; }
@@ -75,6 +75,7 @@ private:
     void readSpeed(const QByteArray &answer);
     void loadRecordedSpeeds();
     void recordSpeed();
+    void saveRecordedSpeeds();
     QString recordedSpeedsPath() const;
     void updateUsage();
     void closeJob();
@@ -111,6 +112,8 @@ private:
     QList<Sample> m_history;    // tokens per second, oldest first
     QList<Sample> m_written;    // token counts of the current reply (llama-server)
     int m_task = -1;            // the reply that m_written belongs to
-    QList<double> m_replySpeeds;    // one speed per second of the current reply
+    double m_sessionSum = 0;    // speeds since the model was loaded, one per second of writing
+    int m_sessionSamples = 0;
+    bool m_speedsUnsaved = false;
     QVariantMap m_recordedSpeeds;
 };

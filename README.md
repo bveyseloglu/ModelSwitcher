@@ -6,13 +6,13 @@ Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`
 - **Eject** frees the memory. Closing the window does the same. It is off when no model is loaded.
 - **Graph:** the write speed over the last 3 minutes, the speed right now, and the average over the time spent writing. It drops to 0 while the model reads a prompt or waits.
 - **CPU, GPU, Memory:** how much of the processor, the NVIDIA card and the RAM is in use by all programs. These and the graph are updated every second.
-- **Taskbar dot:** green while a model is running, red otherwise, also while a model is still loading.
+- **Taskbar dot:** green while a model is running, yellow while one is loading, red otherwise.
 - A loaded model stays loaded until you eject it. Idle unloading is set to off for both engines.
 - In OpenCode, pick the same model under **Model Switcher**. Each setup has its own port, so picking one that isn't loaded gives a connection error instead of an answer from the wrong model.
 
 Loading a model also stops a server started by the old `start-...cmd` files (port 11436) and unloads Ollama's models. Ollama itself keeps running.
 
-The speed on each button is the average write speed of the last reply from that setup that took at least about 3 seconds to write. Until there is one, it is the `speed` from `config\models.json`: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens.
+The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from `config\models.json`: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens.
 
 ## Files
 

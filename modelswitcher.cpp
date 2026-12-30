@@ -15,7 +15,7 @@
 #include <iphlpapi.h>
 #include <tlhelp32.h>
 
-#include <numeric>
+#include <utility>
 
 namespace {
 
@@ -25,7 +25,7 @@ constexpr qint64 kLoadTimeoutMs = 300'000;
 constexpr int kSpeedIntervalMs = 1'000;
 constexpr qint64 kSpeedWindowMs = 2'000;          // the current speed is measured over this time
 constexpr qint64 kHistoryMs = 180'000;
-constexpr int kMinReplySamples = 3;               // shorter replies are too short to measure
+constexpr int kMinSessionSamples = 3;             // seconds of writing before the average counts
 constexpr int kUsageIntervalMs = 1'000;
 const QString kOllama = QStringLiteral("http://127.0.0.1:11434");
 
@@ -167,7 +167,7 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
 
 ModelSwitcher::~ModelSwitcher()
 {
-    recordSpeed();
+    saveRecordedSpeeds();
     m_speedTimer.stop();
     if (m_speedReply)
         m_speedReply->disconnect(this);
@@ -363,6 +363,8 @@ void ModelSwitcher::serverStopped()
 void ModelSwitcher::startSpeed()
 {
     m_history.clear();
+    m_sessionSum = 0;
+    m_sessionSamples = 0;
     m_speedTimer.start(kSpeedIntervalMs);
     emit speedChanged();
 }
@@ -370,7 +372,7 @@ void ModelSwitcher::startSpeed()
 // The graph keeps its last values until the next model is ready.
 void ModelSwitcher::stopSpeed()
 {
-    recordSpeed();
+    saveRecordedSpeeds();
     m_speedTimer.stop();
     if (m_speedReply) {
         m_speedReply->disconnect(this);
@@ -394,10 +396,10 @@ void ModelSwitcher::updateSpeed()
     m_history.append({now, m_speed});
     while (now - m_history.first().ms > kHistoryMs)
         m_history.removeFirst();
-    if (m_speed > 0)
-        m_replySpeeds.append(m_speed);
-    else
+    if (m_speed > 0)        // only the time spent writing counts
         recordSpeed();
+    else
+        saveRecordedSpeeds();
     emit speedChanged();
 
     if (m_speedReply)
@@ -440,15 +442,23 @@ void ModelSwitcher::readSpeed(const QByteArray &answer)
         m_speed = qMax(0.0, (count - first.value) * 1000.0 / double(now - first.ms));
 }
 
-// Called when a reply ends: keeps its average speed for the model's button, also after a restart.
+// Keeps the average speed of this session, from loading to ejecting, for the model's button.
 void ModelSwitcher::recordSpeed()
 {
-    const QList<double> speeds = std::exchange(m_replySpeeds, {});
-    if (speeds.size() < kMinReplySamples || m_activeId.isEmpty())
+    m_sessionSum += m_speed;
+    ++m_sessionSamples;
+    if (m_sessionSamples < kMinSessionSamples)
         return;
-    m_recordedSpeeds[m_activeId] = std::accumulate(speeds.begin(), speeds.end(), 0.0) / double(speeds.size());
+    m_recordedSpeeds[m_activeId] = m_sessionSum / m_sessionSamples;
+    m_speedsUnsaved = true;
     emit recordedSpeedsChanged();
+}
 
+// Called when a reply ends, so that the speeds are still there after a restart.
+void ModelSwitcher::saveRecordedSpeeds()
+{
+    if (!std::exchange(m_speedsUnsaved, false))
+        return;
     QSaveFile file(recordedSpeedsPath());
     if (file.open(QIODevice::WriteOnly)) {
         file.write(QJsonDocument(QJsonObject::fromVariantMap(m_recordedSpeeds)).toJson());

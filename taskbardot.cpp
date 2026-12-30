@@ -40,11 +40,11 @@ TaskbarDot::~TaskbarDot()
         app->removeNativeEventFilter(this);
 }
 
-void TaskbarDot::setRunning(bool running)
+void TaskbarDot::setStatus(Status status)
 {
-    if (m_running == running)
+    if (m_status == status)
         return;
-    m_running = running;
+    m_status = status;
     update();
 }
 
@@ -68,9 +68,11 @@ void TaskbarDot::update()
     if (FAILED(CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&taskbar))))
         return;
     if (SUCCEEDED(taskbar->HrInit())) {
-        const HICON dot = createDot(m_running ? QColor(0x3d, 0xdc, 0x97)    // Theme.accent
-                                              : QColor(0xff, 0x7b, 0x72));  // Theme.error
-        taskbar->SetOverlayIcon(m_window, dot, m_running ? L"A model is running" : L"No model is running");
+        const HICON dot = createDot(m_status == Running ? QColor(0x3d, 0xdc, 0x97)      // Theme.accent
+                                    : m_status == Loading ? QColor(0xf2, 0xb8, 0x4b)    // Theme.busy
+                                                          : QColor(0xff, 0x7b, 0x72));  // Theme.error
+        taskbar->SetOverlayIcon(m_window, dot, m_status == Running ? L"A model is running"
+                                               : m_status == Loading ? L"A model is loading" : L"No model is running");
         DestroyIcon(dot);   // the taskbar keeps its own copy
     }
     taskbar->Release();

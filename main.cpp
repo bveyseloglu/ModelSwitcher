@@ -30,7 +30,11 @@ int main(int argc, char *argv[])
 
     TaskbarDot dot;
     QObject::connect(&switcher, &ModelSwitcher::changed, &app,
-                     [&] { dot.setRunning(switcher.state() == ModelSwitcher::Ready); });
+                     [&] {
+        const ModelSwitcher::State state = switcher.state();
+        dot.setStatus(state == ModelSwitcher::Ready ? TaskbarDot::Running
+                      : state == ModelSwitcher::Loading ? TaskbarDot::Loading : TaskbarDot::Stopped);
+    });
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

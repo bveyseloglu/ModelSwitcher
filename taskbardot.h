@@ -4,14 +4,16 @@
 
 struct HWND__;
 
-// The dot on the taskbar button: green while a model is running, red otherwise.
+// The dot on the taskbar button: green while a model is running, yellow while one is loading, red otherwise.
 class TaskbarDot : public QAbstractNativeEventFilter
 {
 public:
+    enum Status { Stopped, Loading, Running };
+
     TaskbarDot();
     ~TaskbarDot() override;
 
-    void setRunning(bool running);
+    void setStatus(Status status);
     bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result) override;
 
 private:
@@ -19,5 +21,5 @@ private:
 
     unsigned int m_buttonCreated;   // the message Windows sends when the window gets its taskbar button
     HWND__ *m_window = nullptr;     // null until then
-    bool m_running = false;
+    Status m_status = Stopped;
 };
