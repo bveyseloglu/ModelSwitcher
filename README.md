@@ -12,14 +12,14 @@ Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`
 
 Loading a model also stops a server started by the old `start-...cmd` files (port 11436) and unloads Ollama's models. Ollama itself keeps running.
 
-The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from `config\models.json`: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens.
+The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from `models.json`: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens.
 
 ## Files
 
 | Path | Contents |
 |---|---|
-| `config\models.json` | The list of models: names, speeds, ports, server commands. Restart the app after a change; no rebuild needed. |
-| `config\*.json` (others) | Strata's settings for each setup |
+| `models.json` | Everything about the models: names, speeds, ports, server commands, Strata's settings (`profile`) and the engine's program name (`process`). Each build copies it to `bin`. |
+| `bin\models.json` | The copy the app reads when it starts. A change here works after a restart, but the next build replaces it, so make lasting changes in `models.json`. |
 | `models\qwen4-q4` | Extra files Strata needs for `qwen4:latest`. The large files are hard links, so they take no extra space. |
 | `logs` | Output of each model server, and the last speed of each setup (`speeds.json`; delete it to go back to the original speeds) and the last used setup (`last-used.txt`) |
 

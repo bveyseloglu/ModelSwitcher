@@ -34,13 +34,13 @@ ApplicationWindow {
             }
 
             Repeater {
-                model: [qsTr("128K"), qsTr("256K")]
+                model: Switcher.models[0]?.configs ?? []
 
                 Label {
-                    required property string modelData
+                    required property var modelData
 
                     Layout.preferredWidth: Theme.columnWidth
-                    text: modelData
+                    text: qsTr("%1K").arg(Math.round(modelData.context / 1024))
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 11
                     font.bold: true

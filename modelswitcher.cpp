@@ -58,8 +58,8 @@ DWORD listenerPid(int port)
     return 0;
 }
 
-// Name and PID of any model engine that is running, or an empty string.
-QString runningEngine()
+// Name and PID of a running program with one of these names, or an empty string.
+QString runningEngine(const QStringList &names)
 {
     QString found;
     HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -69,8 +69,7 @@ QString runningEngine()
     entry.dwSize = sizeof(entry);
     for (BOOL ok = Process32FirstW(snapshot, &entry); ok && found.isEmpty(); ok = Process32NextW(snapshot, &entry)) {
         const QString name = QString::fromWCharArray(entry.szExeFile).toLower();
-        if (name == QLatin1String("llama-server.exe") || name == QLatin1String("strata.exe")
-            || name == QLatin1String("strata-nemochonk.exe"))
+        if (names.contains(name))
             found = QStringLiteral("%1 (PID %2)").arg(name).arg(entry.th32ProcessID);
     }
     CloseHandle(snapshot);
@@ -140,23 +139,34 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
     m_usageTimer.start(kUsageIntervalMs);
     updateUsage();
 
-    // The config folder is next to the program or in a folder above it.
-    QDir dir(QCoreApplication::applicationDirPath());
-    while (!dir.exists(QStringLiteral("config/models.json")) && dir.cdUp()) { }
-    m_root = dir.absolutePath();
-    dir.mkpath(QStringLiteral("logs"));
+    // The build copies models.json next to the program. The logs and model files stay in the
+    // project folder, which has the original; a copy of the program elsewhere uses its own folder.
+    const QDir appDir(QCoreApplication::applicationDirPath());
+    m_root = appDir.absolutePath();
+    for (QDir dir = appDir; dir.cdUp(); ) {
+        if (dir.exists(QStringLiteral("models.json"))) {
+            m_root = dir.absolutePath();
+            break;
+        }
+    }
+    QDir(m_root).mkpath(QStringLiteral("logs"));
 
-    QFile file(dir.filePath(QStringLiteral("config/models.json")));
+    QFile file(appDir.filePath(QStringLiteral("models.json")));
     QJsonParseError error{};
     QJsonArray list;
     if (file.open(QIODevice::ReadOnly))
         list = QJsonDocument::fromJson(file.readAll(), &error).array();
     if (list.isEmpty()) {
-        set(Failed, tr("config/models.json could not be read. %1").arg(error.errorString()));
+        const QString reason = !file.isOpen() ? file.errorString()
+                             : error.error != QJsonParseError::NoError ? error.errorString() : tr("It has no models.");
+        set(Failed, tr("%1 could not be read. %2").arg(QDir::toNativeSeparators(file.fileName()), reason));
         return;
     }
     m_models = list.toVariantList();
     for (const QJsonValue &model : std::as_const(list)) {
+        const QString engine = model[QStringLiteral("process")].toString().toLower();
+        if (!engine.isEmpty() && !m_engines.contains(engine))
+            m_engines.append(engine);
         const QJsonArray configs = model[QStringLiteral("configs")].toArray();
         for (const QJsonValue &config : configs)
             m_configs.insert(config[QStringLiteral("id")].toString(), config.toObject());
@@ -262,7 +272,7 @@ void ModelSwitcher::waitUntilFree()
 {
     m_since.start();
     m_tick = [this] {
-        const QString engine = runningEngine();
+        const QString engine = runningEngine(m_engines);
         if (engine.isEmpty()) {
             m_timer.stop();
             if (m_nextId.isEmpty())
@@ -284,14 +294,14 @@ void ModelSwitcher::startServer()
     if (listenerPid(port))
         return fail(tr("Port %1 is already used by another program.").arg(port));
 
-    // Strata reads its settings from a file: fill in the folders and save a copy next to the logs.
-    QString profile = config[QStringLiteral("profile")].toString();
-    if (!profile.isEmpty()) {
-        QFile in(m_root + QLatin1Char('/') + profile);
+    // Strata reads its settings from a file: fill in the folders and save them next to the logs.
+    QString profile;
+    const QJsonObject settings = config[QStringLiteral("profile")].toObject();
+    if (!settings.isEmpty()) {
         QFile out(QStringLiteral("%1/logs/%2.profile.json").arg(m_root, m_activeId));
-        if (!in.open(QIODevice::ReadOnly) || !out.open(QIODevice::WriteOnly))
-            return fail(tr("%1 could not be prepared.").arg(profile));
-        out.write(expand(QString::fromUtf8(in.readAll())).toUtf8());
+        if (!out.open(QIODevice::WriteOnly))
+            return fail(tr("%1 could not be written.").arg(QDir::toNativeSeparators(out.fileName())));
+        out.write(expand(QString::fromUtf8(QJsonDocument(settings).toJson())).toUtf8());
         profile = out.fileName();
     }
 
@@ -554,7 +564,7 @@ void ModelSwitcher::closeJob()
     }
 }
 
-// Replaces ${APP} with this app's folder and ${NAME} with the environment variable NAME.
+// Replaces ${APP} with the folder that has logs and models, and ${NAME} with the environment variable NAME.
 QString ModelSwitcher::expand(QString text) const
 {
     static const QRegularExpression pattern(QStringLiteral(R"(\$\{(\w+)\})"));

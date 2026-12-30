@@ -6,12 +6,13 @@
 #include <QObject>
 #include <QPointF>
 #include <QProcess>
+#include <QStringList>
 #include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
 #include <functional>
 
-// Runs at most one model server at a time. The servers and their settings are listed in config/models.json.
+// Runs at most one model server at a time. The servers and their settings are listed in models.json.
 class ModelSwitcher : public QObject
 {
     Q_OBJECT
@@ -92,6 +93,7 @@ private:
     QString m_root;
     QVariantList m_models;
     QHash<QString, QJsonObject> m_configs;
+    QStringList m_engines{QStringLiteral("llama-server.exe")};   // programs that hold a model; the old cmd files used this one
     QString m_activeId;     // the model being loaded or running
     QString m_lastUsedId;
     QString m_nextId;       // the model to load once the memory is free; empty when ejecting
