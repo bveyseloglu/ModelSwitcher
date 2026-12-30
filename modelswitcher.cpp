@@ -162,6 +162,7 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
             m_configs.insert(config[QStringLiteral("id")].toString(), config.toObject());
     }
     loadRecordedSpeeds();
+    loadLastUsed();
     set(Idle, tr("No model loaded"));
 }
 
@@ -350,6 +351,7 @@ void ModelSwitcher::checkHealth()
         if (m_state != Loading || server != m_process || reply->error() != QNetworkReply::NoError)
             return;
         m_timer.stop();
+        saveLastUsed();
         set(Ready, tr("%1 is ready").arg(label()));
         startSpeed();
     });
@@ -481,6 +483,31 @@ void ModelSwitcher::loadRecordedSpeeds()
 QString ModelSwitcher::recordedSpeedsPath() const
 {
     return m_root + QStringLiteral("/logs/speeds.json");
+}
+
+void ModelSwitcher::loadLastUsed()
+{
+    QFile file(lastUsedPath());
+    if (!file.open(QIODevice::ReadOnly))
+        return;     // no model used yet
+    const QString id = QString::fromUtf8(file.readAll()).trimmed();
+    if (m_configs.contains(id))
+        m_lastUsedId = id;
+}
+
+void ModelSwitcher::saveLastUsed()
+{
+    m_lastUsedId = m_activeId;
+    QSaveFile file(lastUsedPath());
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(m_lastUsedId.toUtf8());
+        file.commit();
+    }
+}
+
+QString ModelSwitcher::lastUsedPath() const
+{
+    return m_root + QStringLiteral("/logs/last-used.txt");
 }
 
 double ModelSwitcher::averageSpeed() const

@@ -17,6 +17,7 @@ class ModelSwitcher : public QObject
     Q_OBJECT
     Q_PROPERTY(QVariantList models READ models CONSTANT)
     Q_PROPERTY(QString activeId READ activeId NOTIFY changed)
+    Q_PROPERTY(QString lastUsedId READ lastUsedId NOTIFY changed)
     Q_PROPERTY(State state READ state NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
     Q_PROPERTY(bool loaded READ loaded NOTIFY changed)
@@ -38,6 +39,7 @@ public:
 
     QVariantList models() const { return m_models; }
     QString activeId() const { return m_activeId; }
+    QString lastUsedId() const { return m_lastUsedId; }                     // the last model that was ready, also after a restart
     State state() const { return m_state; }
     QString message() const { return m_message; }
     bool loaded() const { return m_state == Loading || m_state == Ready; }  // there is a model to eject
@@ -77,6 +79,9 @@ private:
     void recordSpeed();
     void saveRecordedSpeeds();
     QString recordedSpeedsPath() const;
+    void loadLastUsed();
+    void saveLastUsed();
+    QString lastUsedPath() const;
     void updateUsage();
     void closeJob();
     QString expand(QString text) const;
@@ -88,6 +93,7 @@ private:
     QVariantList m_models;
     QHash<QString, QJsonObject> m_configs;
     QString m_activeId;     // the model being loaded or running
+    QString m_lastUsedId;
     QString m_nextId;       // the model to load once the memory is free; empty when ejecting
     State m_state = Idle;
     QString m_message;

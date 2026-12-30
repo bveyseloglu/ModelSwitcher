@@ -12,6 +12,7 @@ QtObject {
     readonly property color accent: "#3ddc97"
     readonly property color accentText: "#0c2418"
     readonly property color busy: "#f2b84b"
+    readonly property color lastUsed: "#7f8796"
     readonly property color error: "#ff7b72"
     readonly property int columnWidth: 60
 }
