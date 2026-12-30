@@ -47,12 +47,16 @@
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>iphlpapi.lib;ws2_32.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>iphlpapi.lib;ws2_32.lib;user32.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="modelswitcher.cpp" />
+    <ClCompile Include="taskbardot.cpp" />
+    <ClInclude Include="taskbardot.h" />
+    <ResourceCompile Include="modelswitcher.rc" />
+    <Image Include="modelswitcher.ico" />
     <QtMoc Include="modelswitcher.h" />
     <QtRcc Include="qml.qrc" />
     <None Include="qml\Main.qml" />

@@ -1,4 +1,5 @@
 #include "modelswitcher.h"
+#include "taskbardot.h"
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -26,6 +27,10 @@ int main(int argc, char *argv[])
 
     ModelSwitcher switcher;
     qmlRegisterSingletonInstance("ModelSwitcher", 1, 0, "Switcher", &switcher);
+
+    TaskbarDot dot;
+    QObject::connect(&switcher, &ModelSwitcher::changed, &app,
+                     [&] { dot.setRunning(switcher.state() == ModelSwitcher::Ready); });
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

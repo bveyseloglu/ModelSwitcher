@@ -1,0 +1,2 @@
+// Windows shows the first icon for the exe; Qt uses the name IDI_ICON1 for its windows.
+IDI_ICON1 ICON "modelswitcher.ico"

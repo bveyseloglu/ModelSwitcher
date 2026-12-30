@@ -6,6 +6,7 @@ Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`
 - **Eject** frees the memory. Closing the window does the same. It is off when no model is loaded.
 - **Graph:** the write speed over the last 3 minutes, the speed right now, and the average over the time spent writing. It drops to 0 while the model reads a prompt or waits.
 - **CPU, GPU, Memory:** how much of the processor, the NVIDIA card and the RAM is in use by all programs. These and the graph are updated every second.
+- **Taskbar dot:** green while a model is running, red otherwise, also while a model is still loading.
 - A loaded model stays loaded until you eject it. Idle unloading is set to off for both engines.
 - In OpenCode, pick the same model under **Model Switcher**. Each setup has its own port, so picking one that isn't loaded gives a connection error instead of an answer from the wrong model.
 
