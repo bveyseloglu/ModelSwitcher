@@ -37,8 +37,8 @@ int main(int argc, char *argv[])
                       : state == ModelSwitcher::Loading ? TaskbarDot::Loading : TaskbarDot::Stopped);
     });
     QTimer dotTimer;
-    QObject::connect(&dotTimer, &QTimer::timeout, &app, [&] { dot.setSpeed(switcher.recentSpeed()); });
-    dotTimer.start(3'000);
+    QObject::connect(&dotTimer, &QTimer::timeout, &app, [&] { dot.setSpeed(switcher.averageSpeedOver(180)); });
+    dotTimer.start(15'000);
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

@@ -522,33 +522,20 @@ QString ModelSwitcher::lastUsedPath() const
     return m_root + QStringLiteral("/logs/last-used.txt");
 }
 
-// The first sample in the selected time frame.
-QList<ModelSwitcher::Sample>::const_iterator ModelSwitcher::historyBegin() const
+// The first sample in the last seconds.
+QList<ModelSwitcher::Sample>::const_iterator ModelSwitcher::historyBegin(int seconds) const
 {
     if (m_history.isEmpty())
         return m_history.cend();
-    const qint64 start = m_history.last().ms - m_historySeconds * 1000LL;
+    const qint64 start = m_history.last().ms - seconds * 1000LL;
     return std::find_if(m_history.cbegin(), m_history.cend(), [start](const Sample &sample) { return sample.ms >= start; });
 }
 
-double ModelSwitcher::recentSpeed() const
+double ModelSwitcher::averageSpeedOver(int seconds) const
 {
     double sum = 0;
     int writing = 0;
-    for (qsizetype i = qMax<qsizetype>(0, m_history.size() - 3); i < m_history.size(); ++i) {   // one sample per second
-        if (m_history[i].value > 0) {
-            sum += m_history[i].value;
-            ++writing;
-        }
-    }
-    return writing ? sum / writing : 0;
-}
-
-double ModelSwitcher::averageSpeed() const
-{
-    double sum = 0;
-    int writing = 0;
-    for (auto sample = historyBegin(); sample != m_history.cend(); ++sample) {
+    for (auto sample = historyBegin(seconds); sample != m_history.cend(); ++sample) {
         if (sample->value > 0) {
             sum += sample->value;
             ++writing;
@@ -562,7 +549,7 @@ QList<QPointF> ModelSwitcher::speedHistory() const
 {
     QList<QPointF> points;
     const qint64 step = (m_historySeconds + kMaxPoints - 1) / kMaxPoints * 1000LL;
-    for (auto sample = historyBegin(); sample != m_history.cend();) {
+    for (auto sample = historyBegin(m_historySeconds); sample != m_history.cend();) {
         // Groups start at fixed times, so the points don't change while the graph moves.
         const qint64 group = sample->ms / step;
         double age = 0;

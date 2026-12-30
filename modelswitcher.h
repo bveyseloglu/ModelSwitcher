@@ -47,8 +47,8 @@ public:
     QString message() const { return m_message; }
     bool loaded() const { return m_state == Loading || m_state == Ready; }  // there is a model to eject
     double speed() const { return m_speed; }                                // tokens per second right now
-    double recentSpeed() const;                                             // over the last 3 seconds; 0 when nothing was written
-    double averageSpeed() const;                                            // over the time spent writing in the last historySeconds
+    double averageSpeed() const { return averageSpeedOver(m_historySeconds); }
+    double averageSpeedOver(int seconds) const;                             // over the time spent writing in the last seconds
     QList<QPointF> speedHistory() const;                                    // x: seconds ago, y: tokens per second
     int historySeconds() const { return m_historySeconds; }                 // time frame of the graph and the average
     void setHistorySeconds(int seconds);
@@ -89,7 +89,7 @@ private:
     void loadLastUsed();
     void saveLastUsed();
     QString lastUsedPath() const;
-    QList<Sample>::const_iterator historyBegin() const;
+    QList<Sample>::const_iterator historyBegin(int seconds) const;
     void updateUsage();
     void closeJob();
     QString expand(QString text) const;
