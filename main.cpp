@@ -5,6 +5,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QStyleHints>
+#include <QTimer>
 #include <qqml.h>
 
 #include <windows.h>
@@ -35,6 +36,9 @@ int main(int argc, char *argv[])
         dot.setStatus(state == ModelSwitcher::Ready ? TaskbarDot::Running
                       : state == ModelSwitcher::Loading ? TaskbarDot::Loading : TaskbarDot::Stopped);
     });
+    QTimer dotTimer;
+    QObject::connect(&dotTimer, &QTimer::timeout, &app, [&] { dot.setSpeed(switcher.recentSpeed()); });
+    dotTimer.start(3'000);
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

@@ -531,6 +531,19 @@ QList<ModelSwitcher::Sample>::const_iterator ModelSwitcher::historyBegin() const
     return std::find_if(m_history.cbegin(), m_history.cend(), [start](const Sample &sample) { return sample.ms >= start; });
 }
 
+double ModelSwitcher::recentSpeed() const
+{
+    double sum = 0;
+    int writing = 0;
+    for (qsizetype i = qMax<qsizetype>(0, m_history.size() - 3); i < m_history.size(); ++i) {   // one sample per second
+        if (m_history[i].value > 0) {
+            sum += m_history[i].value;
+            ++writing;
+        }
+    }
+    return writing ? sum / writing : 0;
+}
+
 double ModelSwitcher::averageSpeed() const
 {
     double sum = 0;
