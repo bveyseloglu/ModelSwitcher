@@ -10,6 +10,9 @@
 
 #include <windows.h>
 
+// Set to true to show the 3 minute average speed in the green taskbar dot.
+constexpr bool kSpeedInDot = false;
+
 int main(int argc, char *argv[])
 {
     // One window only: a second start brings the first one to the front.
@@ -38,7 +41,8 @@ int main(int argc, char *argv[])
     });
     QTimer dotTimer;
     QObject::connect(&dotTimer, &QTimer::timeout, &app, [&] { dot.setSpeed(switcher.averageSpeedOver(180)); });
-    dotTimer.start(15'000);
+    if (kSpeedInDot)
+        dotTimer.start(15'000);
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
