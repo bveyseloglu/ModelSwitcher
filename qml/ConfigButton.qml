@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import ModelSwitcher
 
-Button {
+GlassButton {
     id: button
 
     required property var modelData
@@ -13,28 +13,43 @@ Button {
     text: Math.round(Switcher.recordedSpeeds[modelData.id] ?? modelData.speed)
     font.pixelSize: 13
     font.weight: Font.DemiBold
-    padding: 0
     enabled: Switcher.state === Switcher.Idle || Switcher.state === Switcher.Failed
     onClicked: Switcher.activate(modelData.id)
     Accessible.name: qsTr("%1, %2 tokens per second").arg(modelData.label).arg(text)
+
+    edge: lastUsed ? Theme.lastUsed : Theme.glassEdge
 
     ToolTip.visible: hovered && enabled
     ToolTip.delay: 600
     ToolTip.text: lastUsed ? qsTr("Load %1 (last used)").arg(modelData.label) : qsTr("Load %1").arg(modelData.label)
 
-    contentItem: Text {
-        text: button.text
-        font: button.font
-        color: button.ready ? Theme.accentText : button.active ? Theme.busy : button.enabled ? Theme.text : Theme.dim
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-    }
+    // The buttons are off while a model is loaded, so the active one gets its colors here.
+    states: [
+        State {
+            name: "ready"
+            when: button.ready
 
-    background: Rectangle {
-        implicitHeight: 28
-        radius: 6
-        color: button.ready ? Theme.accent : button.hovered && button.enabled ? Theme.controlHover : Theme.control
-        border.width: button.visualFocus || (button.active && !button.ready) || button.lastUsed ? 1 : 0
-        border.color: button.visualFocus ? Theme.text : button.lastUsed ? Theme.lastUsed : Theme.busy
-    }
+            PropertyChanges {
+                button.offTextColor: Theme.accentText
+                button.glass.sheenStart: Qt.lighter(Theme.accent, 1.2)
+                button.glass.sheenEnd: Qt.darker(Theme.accent, 1.2)
+                button.glass.edge: Theme.accentEdge
+                button.glass.highlight: 0.5
+                button.glass.shadow: Theme.accentGlow
+                button.glass.shadowSize: 12
+            }
+        },
+        State {
+            name: "loading"
+            when: button.active
+
+            PropertyChanges {
+                button.offTextColor: Theme.busy
+                button.glass.sheenStart: Qt.alpha(Theme.busy, 0.22)
+                button.glass.sheenEnd: Qt.alpha(Theme.busy, 0.08)
+                button.glass.edge: Theme.busy
+                button.glass.highlight: 0.18
+            }
+        }
+    ]
 }

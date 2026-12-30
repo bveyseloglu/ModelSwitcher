@@ -18,6 +18,7 @@ class ModelSwitcher : public QObject
     Q_OBJECT
     Q_PROPERTY(QVariantList models READ models CONSTANT)
     Q_PROPERTY(QString activeId READ activeId NOTIFY changed)
+    Q_PROPERTY(QString activeLabel READ label NOTIFY changed)
     Q_PROPERTY(QString lastUsedId READ lastUsedId NOTIFY changed)
     Q_PROPERTY(State state READ state NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
@@ -40,6 +41,7 @@ public:
 
     QVariantList models() const { return m_models; }
     QString activeId() const { return m_activeId; }
+    QString label() const;                                                  // full name of the active model
     QString lastUsedId() const { return m_lastUsedId; }                     // the last model that was ready, also after a restart
     State state() const { return m_state; }
     QString message() const { return m_message; }
@@ -86,7 +88,6 @@ private:
     void updateUsage();
     void closeJob();
     QString expand(QString text) const;
-    QString label() const;
     QString logPath() const;
     QString lastLogLine() const;
 

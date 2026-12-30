@@ -65,6 +65,9 @@
     <None Include="qml\Theme.qml" />
     <None Include="qml\qmldir" />
     <None Include="qml\ConfigButton.qml" />
+    <None Include="qml\EjectDialog.qml" />
+    <None Include="qml\Glass.qml" />
+    <None Include="qml\GlassButton.qml" />
     <None Include="models.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

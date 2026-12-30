@@ -17,6 +17,10 @@ ApplicationWindow {
     title: "Model Switcher"
     color: Theme.window
 
+    EjectDialog {
+        id: ejectDialog
+    }
+
     ColumnLayout {
         id: content
 
@@ -167,33 +171,21 @@ ApplicationWindow {
                 color: Switcher.state === Switcher.Failed ? Theme.error : Theme.text
             }
 
-            Button {
-                id: ejectButton
-
+            GlassButton {
                 text: qsTr("Eject")
+                textColor: Theme.error
+                glass.base: Theme.window
                 enabled: Switcher.loaded
-                font.pixelSize: 12
-                onClicked: Switcher.eject()
+                onClicked: {
+                    if (Switcher.state === Switcher.Ready)
+                        ejectDialog.open()
+                    else
+                        Switcher.eject()    // still loading: nothing to lose
+                }
 
                 ToolTip.visible: hovered && enabled
                 ToolTip.delay: 600
                 ToolTip.text: qsTr("Unload the model. Closing the window does the same.")
-
-                contentItem: Text {
-                    text: ejectButton.text
-                    font: ejectButton.font
-                    color: ejectButton.enabled ? Theme.error : Theme.dim
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                background: Rectangle {
-                    implicitWidth: 68
-                    implicitHeight: 28
-                    radius: 6
-                    color: ejectButton.hovered && ejectButton.enabled ? Theme.controlHover : Theme.control
-                    border.width: ejectButton.visualFocus ? 1 : 0
-                    border.color: Theme.text
-                }
             }
         }
     }
