@@ -17,9 +17,11 @@ ApplicationWindow {
             Switcher.eject()    // still loading: nothing to lose
     }
 
+    // Fixed size
     width: 400
     height: fullHeight
-    minimumWidth: 380
+    minimumWidth: 400
+    maximumWidth: 400
     minimumHeight: fullHeight
     maximumHeight: fullHeight
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinimizeButtonHint
@@ -35,21 +37,6 @@ ApplicationWindow {
         id: titleBar
 
         anchors { left: parent.left; right: parent.right; top: parent.top }
-    }
-
-    // Without the Windows frame, the left and right edges need their own resize areas. The height is fixed.
-    Repeater {
-        model: [Qt.LeftEdge, Qt.RightEdge]
-
-        MouseArea {
-            required property int modelData
-
-            x: modelData === Qt.LeftEdge ? 0 : window.width - width
-            width: 5
-            height: window.height
-            cursorShape: Qt.SizeHorCursor
-            onPressed: window.startSystemResize(modelData)
-        }
     }
 
     ColumnLayout {
