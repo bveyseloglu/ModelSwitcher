@@ -35,14 +35,14 @@ GlassDialog {
             Label {
                 text: qsTr("Version %1").arg(Qt.application.version)
                 font.pixelSize: 12
-                color: Theme.dim
+                color: Theme.dialogDim
             }
 
             Label {
                 // In English, like the rest of the window.
                 text: qsTr("Built on %1").arg(dialog.buildDate.toLocaleString(Qt.locale("en_US"), "d MMMM yyyy, HH:mm"))
                 font.pixelSize: 12
-                color: Theme.dim
+                color: Theme.dialogDim
             }
 
             Label {
@@ -50,7 +50,7 @@ GlassDialog {
                 text: qsTr("Config: %1").arg(Switcher.configPath)
                 elide: Text.ElideMiddle
                 font.pixelSize: 12
-                color: Theme.dim
+                color: Theme.dialogDim
             }
         }
     }
@@ -61,7 +61,7 @@ GlassDialog {
         Layout.alignment: Qt.AlignRight
         Layout.topMargin: 10
         text: qsTr("Close")
-        glass.base: Theme.dialog
+        glass.base: Theme.dialogButton
         onClicked: dialog.close()
     }
 }

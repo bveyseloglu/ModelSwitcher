@@ -5,8 +5,12 @@ QtObject {
     readonly property color window: "#16181d"
     readonly property color windowEdge: "#3a404d"
     readonly property color panel: "#1e2128"
-    readonly property color dialog: "#232833"
-    readonly property color dimmer: "#99090b10"
+    readonly property color dialog: "#70282e3a"     // see-through: tints the blurred window behind it
+    readonly property color dialogButton: "#80303745"
+    readonly property color dialogDim: "#c3c9d4"    // dim is too dark on the glass
+    readonly property color dialogGlassStart: "#30ffffff"
+    readonly property color dialogEdge: "#66bedcff"
+    readonly property color dimmer: "#59090b10"
     readonly property color glassStart: "#1affffff"
     readonly property color glassEnd: "#09ffffff"
     readonly property color glassEdge: "#3dbedcff"

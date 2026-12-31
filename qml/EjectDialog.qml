@@ -32,7 +32,7 @@ GlassDialog {
         text: qsTr("%1 is running. Ejecting it stops any reply it is writing.").arg(Switcher.activeLabel)
         wrapMode: Text.Wrap
         font.pixelSize: 12
-        color: Theme.dim
+        color: Theme.dialogDim
     }
 
     RowLayout {
@@ -43,7 +43,7 @@ GlassDialog {
         GlassButton {
             text: qsTr("Yes")
             textColor: Theme.error
-            glass.base: Theme.dialog
+            glass.base: Theme.dialogButton
             onClicked: {
                 dialog.close()
                 Switcher.eject()
@@ -54,7 +54,7 @@ GlassDialog {
             id: noButton
 
             text: qsTr("No")
-            glass.base: Theme.dialog
+            glass.base: Theme.dialogButton
             onClicked: dialog.close()
         }
     }
