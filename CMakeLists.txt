@@ -43,6 +43,7 @@ set(qml_files
     qml/Main.qml
     qml/ModelList.qml
     qml/ModelRow.qml
+    qml/RedButton.qml
     qml/SetupDialog.qml
     qml/SpeedGraph.qml
     qml/Theme.qml

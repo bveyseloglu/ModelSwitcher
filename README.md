@@ -34,8 +34,8 @@ ModelSwitcher doesn't include or download engines and models.
 
 1. **Get the app.** Download the zip from the [latest release](https://github.com/bveyseloglu/ModelSwitcher/releases/latest) and extract it to a folder where you can create files, such as one in your user folder. You can also [build it](#build) yourself; the finished app is then the folder `bin`.
 2. **Start `ModelSwitcher.exe`.** While it has no models, it shows how to set it up.
-3. **Let your AI set it up.** Open the application's folder in your AI agent. If you built the app yourself, that is the project folder. Click **Copy Prompt** in the app and paste the prompt. The AI looks at your hardware and models, suggests settings, and writes the model list and the OpenCode configuration.
-4. **Restart the app** (if you built it yourself, build it once more before that). Your models are in the window now.
+3. **Let your AI set it up.** Open the application's folder in your AI agent. If you built the app yourself, that is the project folder. Click **Copy Prompt** in the app and paste the prompt; you can exit the app then. The AI looks at your hardware and models, suggests settings, and writes the model list and the OpenCode configuration.
+4. **Start the app again** (if you built it yourself, build it once more before that). Your models are in the window now.
 
 No AI at hand? Follow the [setup guide](docs/setup-guide.md) yourself, starting from the [example](docs/models.example.json).
 

@@ -92,6 +92,8 @@ ApplicationWindow {
 
     SetupDialog {
         id: setupDialog
+
+        onAboutToHide: window.close()
     }
 
     Component.onCompleted: {

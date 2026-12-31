@@ -441,9 +441,9 @@ void ModelSwitcher::copySetupPrompt() const
         QGuiApplication::clipboard()->setText(QString::fromUtf8(file.readAll()));
 }
 
-void ModelSwitcher::openLicenses() const
+void ModelSwitcher::openFolder(const QString &name) const
 {
-    QDesktopServices::openUrl(QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + QStringLiteral("/licenses")));
+    QDesktopServices::openUrl(QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + QLatin1Char('/') + name));
 }
 
 QString ModelSwitcher::computerSpecs() const

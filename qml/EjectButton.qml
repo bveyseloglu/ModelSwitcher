@@ -1,19 +1,13 @@
 import QtQuick
 
-// Eject icon and text in the same color, on glass with a hint of that color.
-GlassButton {
+// The red button with the eject icon in the color of its text.
+RedButton {
     id: button
 
     readonly property color contentColor: enabled ? textColor : offTextColor
 
     text: qsTr("Eject")
-    textColor: Theme.error
-    font.weight: Font.DemiBold
-    edge: Qt.alpha(Theme.error, 0.4)
-
     glass.implicitWidth: 76
-    glass.sheenStart: enabled ? Qt.alpha(Theme.error, lit ? 0.26 : 0.15) : "#12ffffff"
-    glass.sheenEnd: enabled ? Qt.alpha(Theme.error, lit ? 0.12 : 0.05) : "#06ffffff"
 
     contentItem: Item {
         Row {

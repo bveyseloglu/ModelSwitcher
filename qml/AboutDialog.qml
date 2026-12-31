@@ -86,7 +86,7 @@ GlassDialog {
         GlassButton {
             text: qsTr("Licenses")
             glass.base: Theme.dialogButton
-            onClicked: Switcher.openLicenses()
+            onClicked: Switcher.openFolder("licenses")
         }
 
         GitHubButton {}

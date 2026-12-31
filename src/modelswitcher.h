@@ -74,7 +74,7 @@ public:
     Q_INVOKABLE void activate(const QString &id);
     Q_INVOKABLE void eject();
     Q_INVOKABLE void copySetupPrompt() const;                               // to the clipboard: tells an AI how to set up the app
-    Q_INVOKABLE void openLicenses() const;                                  // the folder next to the program
+    Q_INVOKABLE void openFolder(const QString &name) const;                 // next to the program: docs or licenses
     Q_INVOKABLE QString computerSpecs() const;                              // processor, graphics card and its memory, on one line
 
 signals:

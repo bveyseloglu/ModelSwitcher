@@ -4,11 +4,11 @@ ModelSwitcher starts one local AI model at a time, with settings made for your c
 
 ## Set it up
 
-Without a model list, the window says "No models available", and the app shows a dialog when it starts. The easiest way is to let a frontier AI such as Claude do it. Open the application's folder in an AI agent that can work with files, such as Claude Code, click **Copy Prompt**, and paste the prompt there. The AI looks at your computer, suggests settings, and writes the model list and the OpenCode configuration. Then restart the app. The dialog comes back at every start until there is a model.
+Without a model list, the window says "No models available", and the app shows a dialog when it starts. The easiest way is to let a frontier AI such as Claude do it. Open the application's folder in an AI agent that can work with files, such as Claude Code, click **Copy Prompt**, and paste the prompt there. The AI looks at your computer, suggests settings, and writes the model list and the OpenCode configuration. Then start the app again. The dialog comes back at every start until there is a model; **Exit** closes the app, which reads the model list only when it starts.
 
 You can ask the AI again later, for example to add a model or to change a context size. Restart the app after each change.
 
-To do it by hand, follow the [setup guide](setup-guide.md) yourself.
+To do it by hand, follow the [setup guide](setup-guide.md) yourself. **Open Docs** in the dialog opens the folder with these pages.
 
 ## First use
 
