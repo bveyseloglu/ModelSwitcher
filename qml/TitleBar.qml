@@ -7,7 +7,7 @@ Item {
 
     readonly property Window window: Window.window
 
-    implicitHeight: 32
+    implicitHeight: 40
 
     Item {
         anchors { left: parent.left; right: buttons.left; top: parent.top; bottom: parent.bottom }

@@ -78,7 +78,7 @@ static void restorePosition(QQuickWindow *window, const QString &path)
     const QPoint position(parts.value(0).toInt(&xValid), parts.value(1).toInt(&yValid));
     if (!xValid || !yValid)
         return;
-    const QRect titleBar(position, QSize(window->width(), 32));
+    const QRect titleBar(position, QSize(window->width(), 40));
     const QList<QScreen *> screens = QGuiApplication::screens();
     for (const QScreen *screen : screens) {
         const QRect visible = titleBar & screen->availableGeometry();

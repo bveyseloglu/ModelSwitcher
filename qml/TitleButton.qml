@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-// Minimize or close button; the icon is its child. Size and hover colors are those of a Windows title bar.
+// Minimize or close button; the icon is its child. Width and hover colors are those of a Windows title bar.
 AbstractButton {
     id: button
 
@@ -10,7 +10,7 @@ AbstractButton {
     readonly property color iconColor: hovered ? "white" : Theme.dim
 
     implicitWidth: 46
-    implicitHeight: 32
+    implicitHeight: 40
     focusPolicy: Qt.NoFocus
 
     background: Rectangle {
