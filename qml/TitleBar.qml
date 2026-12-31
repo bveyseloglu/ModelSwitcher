@@ -9,11 +9,15 @@ Item {
 
     implicitHeight: 32
 
-    DragHandler {
-        target: null
-        onActiveChanged: {
-            if (active)
-                root.window.startSystemMove()
+    Item {
+        anchors { left: parent.left; right: buttons.left; top: parent.top; bottom: parent.bottom }
+
+        DragHandler {
+            target: null
+            onActiveChanged: {
+                if (active)
+                    root.window.startSystemMove()
+            }
         }
     }
 
@@ -26,8 +30,9 @@ Item {
     }
 
     Row {
-        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-        spacing: 2
+        id: buttons
+
+        anchors { right: parent.right; top: parent.top }
 
         TitleButton {
             id: minimizeButton
