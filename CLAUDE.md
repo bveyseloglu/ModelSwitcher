@@ -6,24 +6,26 @@ ModelSwitcher is a small Windows-only Qt 6 Quick app (C++20, MSVC, x64) that run
 
 ## Build
 
-The project is a `.vcxproj` using Qt/MSBuild (from the Qt VS Tools extension, in `%LOCALAPPDATA%\QtMsBuild`). There is no CMake. Find MSBuild with `vswhere`, then in PowerShell:
+The project uses CMake with presets. `cmake` isn't in the normal `PATH`: use Visual Studio's own, in PowerShell:
 
 ```powershell
-$msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
-& $msbuild ModelSwitcher.vcxproj /p:Configuration=Release /p:Platform=x64 /nologo /v:m
+$cmake = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find '**\CMake\bin\cmake.exe' | Select-Object -First 1
+& $cmake --preset default -DCMAKE_PREFIX_PATH=C:/Qt/6.10.1/msvc2022_64   # once; the path stays in build\CMakeCache.txt
+& $cmake --build --preset release                                        # or debug
 ```
 
-- `QtInstall` in the `.vcxproj` is `$(DefaultQtVersion)`, the default version registered in Qt VS Tools (`HKCU\Software\QtProject\QtVsTools\Versions`). If none is registered, the build stops with "There's no Qt version assigned to project"; register one, or pass `/p:QtInstall=<Qt folder>\msvc2022_64`.
-- Release goes to `bin\`, Debug to `build\Debug\bin\`. The build also runs `windeployqt` and copies the model lists (`models*.json`), `README.md` and `docs\` next to the program. The docs are for end users and their AI too, so links from them to files outside `docs\` and `README.md` must be full GitHub addresses.
-- Release can't be linked while `bin\ModelSwitcher.exe` is running. Closing the app also ejects the loaded model, so ask before closing it. To only check that the code compiles, redirect the output with `/p:OutDir=<dir>\bin\ /p:IntDir=<dir>\obj\`.
+- The generator is CMake's default, the newest Visual Studio, so no developer prompt is needed. The CMake that comes with Qt can be too old to know that Visual Studio.
+- Release goes to `bin\`, Debug to `build\Debug\`. The build also runs `windeployqt` and copies the model lists (`models*.json`), `README.md` and `docs\` next to the program (`cmake/CopyListsAndDocs.cmake`). The docs are for end users and their AI too, so links from them to files outside `docs\` and `README.md` must be full GitHub addresses.
+- Release can't be linked while `bin\ModelSwitcher.exe` is running. Closing the app also ejects the loaded model, so ask before closing it. To only check that the code compiles, build Debug.
 - There are no tests and no lint setup. The code compiles at warning level 4.
-- A new QML file must be added to both `qml.qrc` and `ModelSwitcher.vcxproj`. A new header with `Q_OBJECT` goes in as `QtMoc`, not `ClInclude`.
+- List a new QML file in `qml_files` and a new C++ file in `qt_add_executable`, both in `CMakeLists.txt`. The QML files are the module `ModelSwitcher`, compiled into the exe; there is no hand-written `.qrc` or `qmldir`.
+- `cpack --preset release` packs a release from the `install` commands; see `docs/agent-guide.md`.
 
 ## Architecture
 
-`main.cpp` creates one `ModelSwitcher` and registers it as the QML singleton `Switcher` (`import ModelSwitcher`). All logic is in that class; the QML only reads its properties and calls `activate(id)` and `eject()`. `main.cpp` also maps its state to `TaskbarDot`, the overlay icon on the taskbar button.
+The C++ code is in `src/`, the window in `qml/`. The class `ModelSwitcher` is the QML singleton `Switcher` (`import ModelSwitcher`); the QML engine creates and owns the one instance, which `main.cpp` gets from it. All logic is in that class; the QML only reads its properties and calls `activate(id)` and `eject()`. `main.cpp` also maps its state to `TaskbarDot`, the overlay icon on the taskbar button.
 
-### Switching models (`modelswitcher.cpp`)
+### Switching models (`src/modelswitcher.cpp`)
 
 States are `Idle`, `Ejecting`, `Loading`, `Ready` and `Failed`. Everything is asynchronous on the GUI thread: `m_timer` calls whatever step is in `m_tick`.
 
@@ -41,7 +43,7 @@ Each second `updateSpeed` polls the setup's `status` path. `readSpeed` tells the
 
 These are the only source of model data; nothing about specific models belongs in the code.
 
-- The app uses `models.%COMPUTERNAME%.json` if there is one, otherwise `models.json`. If there is none, or it is empty, `needsSetup` is true and `SetupDialog.qml` opens at the start; its prompt is `docs/setup-prompt.txt`, embedded through `qml.qrc`. `docs/models.example.json` is only an example, which the app doesn't read. Real models go in the computer's own list. Git ignores those lists (the repository is public), so Git can't restore them: don't delete them, for example with `git clean -x`, and don't add them.
+- The app uses `models.%COMPUTERNAME%.json` if there is one, otherwise `models.json`. If there is none, or it is empty, `needsSetup` is true and `SetupDialog.qml` opens at the start; its prompt is `docs/setup-prompt.txt`, embedded in the exe by `CMakeLists.txt`. `docs/models.example.json` is only an example, which the app doesn't read. Real models go in the computer's own list. Git ignores those lists (the repository is public), so Git can't restore them: don't delete them, for example with `git clean -x`, and don't add them.
 - The app reads the copies next to the program, so an edit to an original in the project root needs a build and a restart.
 - `m_root`, the base of `logs\` and `${APP}`, is the nearest parent folder with a model list, so Release and Debug builds share the project's `logs\`.
 - `${NAME}` is replaced by an environment variable and `${APP}` by `m_root`. `${PROFILE}` (in `args` only) is the path of the file written from `profile` to `logs\<id>.profile.json`. Inside `profile`, don't use `${PATH}`: it keeps its backslashes, which breaks the JSON.
@@ -56,5 +58,5 @@ These are the only source of model data; nothing about specific models belongs i
 - The window is frameless and has a fixed size: its height follows the content through `onFullHeightChanged` in `Main.qml`, where the order of setting the limits matters.
 - `FrostedGlass.qml` is the background of the dialogs (`GlassDialog.qml`) and of the tooltips (`GlassToolTip.qml`; use it instead of `ToolTip`). It blurs the window behind it with `MultiEffect`, which exists only while the popup is visible, to save graphics memory. It is see-through, so use the `dialog...` colors of `Theme.qml` on it.
 - `BorderFlash.qml` keeps the window's border yellow while a model is loading or ejecting, flashes it once when the model is ready or failed, and lets it fade after ejecting. It draws nothing: the border belongs to Windows, and `styleFrame` in `main.cpp` copies its color from `frameColor` in `Main.qml` on every frame.
-- The version is in `version.h`, used by `main.cpp` and `modelswitcher.rc`. The build date in the About dialog is the link time in the header of the exe.
+- The version is in `project(...)` in `CMakeLists.txt`; CMake fills in `src/version.h.in` for `main.cpp` and `modelswitcher.rc`. The build date in the About dialog is the link time in the header of the exe.
 - The single-instance check in `main.cpp` finds the window by its title, "ModelSwitcher", so the title in `Main.qml` must match.

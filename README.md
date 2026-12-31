@@ -61,10 +61,27 @@ The same pages are in the `docs` folder next to the program.
 
 You need:
 
-- Visual Studio 2022 or newer with the C++ tools (v143)
-- Qt 6 for MSVC x64, such as 6.10.1 `msvc2022_64`
-- the Qt VS Tools extension, with that Qt version as the default (**Extensions > Qt VS Tools > Qt Versions**)
+- Visual Studio 2022 or newer with **Desktop development with C++**, which includes CMake
+- Qt 6.10 or newer for MSVC x64 (`msvc2022_64`)
 
-Open `ModelSwitcher.sln` and build **Release x64**. The app, the Qt files and the documentation go to `bin`.
+Open **Developer PowerShell for VS** from the Start menu, go to the project folder and run these, with the path of your own Qt:
+
+```powershell
+cmake --preset default -DCMAKE_PREFIX_PATH=C:/Qt/6.10.1/msvc2022_64
+```
+
+```powershell
+cmake --build --preset release
+```
+
+The app, the Qt files and the documentation go to `bin`. The first command is needed only once. Visual Studio, Qt Creator and VS Code can also open the folder directly.
 
 Keep your model list in the project folder, not in `bin`: each build copies it there. Git ignores it, so back it up yourself.
+
+| Folder | Contents |
+|---|---|
+| `src` | The C++ code: switching models, speed, usage, the taskbar dot |
+| `qml` | The window |
+| `resources` | The icon and the properties of the exe |
+| `docs` | The documentation, also shipped with the app |
+| `cmake` | A helper script of the build |

@@ -10,12 +10,16 @@
 #include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
+#include <qqmlintegration.h>
+
 #include <functional>
 
-// Runs at most one model server at a time. The servers and their settings are listed in models.<computer name>.json or models.json.
+// Runs at most one model server at a time; "Switcher" in QML. The servers and their settings are listed in models.<computer name>.json or models.json.
 class ModelSwitcher : public QObject
 {
     Q_OBJECT
+    QML_NAMED_ELEMENT(Switcher)
+    QML_SINGLETON
     Q_PROPERTY(QVariantList models READ models CONSTANT)
     Q_PROPERTY(bool needsSetup READ needsSetup CONSTANT)
     Q_PROPERTY(QString configPath READ configPath CONSTANT)

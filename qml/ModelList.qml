@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import ModelSwitcher
 
-// The rows of the models. Closed, it shows only the current one. A list longer than maxRows scrolls when it is open.
+// The rows of the models, or a text if there are none. Closed, it shows only the current one. A list longer than maxRows scrolls when it is open.
 Item {
     id: root
 
@@ -30,7 +30,7 @@ Item {
         scrollTo(Math.max((row + 1 - maxRows) * Theme.rowHeight, Math.min(row * Theme.rowHeight, target)))
     }
 
-    implicitHeight: count > 0 ? Theme.rowHeight * (1 + (Math.min(count, maxRows) - 1) * expansion) : 0
+    implicitHeight: count > 0 ? Theme.rowHeight * (1 + (Math.min(count, maxRows) - 1) * expansion) : Theme.rowHeight
     clip: maxOffset > 0
 
     Behavior on offset {
@@ -65,6 +65,14 @@ Item {
         enabled: root.scrollable
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => root.scrollTo(root.target - event.angleDelta.y / 120 * Theme.rowHeight)
+    }
+
+    Label {
+        anchors.centerIn: parent
+        visible: root.count === 0
+        text: qsTr("No models available")
+        font.pixelSize: 12
+        color: Theme.dim
     }
 
     // Not a layout: it would round the height of each row, and the animation would jump.

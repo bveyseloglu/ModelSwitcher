@@ -13,7 +13,6 @@
 #include <QScreen>
 #include <QStyleHints>
 #include <QTimer>
-#include <qqml.h>
 
 #include <windows.h>
 #include <d3d11.h>
@@ -129,32 +128,33 @@ int main(int argc, char *argv[])
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     app.styleHints()->setColorScheme(Qt::ColorScheme::Dark);
 
-    ModelSwitcher switcher;
-    qmlRegisterSingletonInstance("ModelSwitcher", 1, 0, "Switcher", &switcher);
-
     TaskbarDot dot;
+    QTimer dotTimer;
+    QTimer positionTimer;
+
+    // Last, so that it is deleted first: it owns the switcher and the window, which use the objects above.
+    QQmlApplicationEngine engine;
+    ModelSwitcher &switcher = *engine.singletonInstance<ModelSwitcher *>("ModelSwitcher", "Switcher");
+
     QObject::connect(&switcher, &ModelSwitcher::changed, &app,
                      [&] {
         const ModelSwitcher::State state = switcher.state();
         dot.setStatus(state == ModelSwitcher::Ready ? TaskbarDot::Running
                       : state == ModelSwitcher::Loading ? TaskbarDot::Loading : TaskbarDot::Stopped);
     });
-    QTimer dotTimer;
     QObject::connect(&dotTimer, &QTimer::timeout, &app, [&] { dot.setSpeed(switcher.averageSpeedOver(180)); });
     if (kSpeedInDot)
         dotTimer.start(15'000);
 
     // Saved shortly after each move, so it isn't lost if the app doesn't close normally.
     const QString positionPath = switcher.logsPath() + QStringLiteral("/window-position.txt");
-    QTimer positionTimer;
     positionTimer.setSingleShot(true);
     positionTimer.setInterval(500);
 
-    QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.setInitialProperties({{QStringLiteral("buildDate"), buildDate()}});
-    engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+    engine.loadFromModule("ModelSwitcher", "Main");
     if (!engine.rootObjects().isEmpty()) {
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
         restorePosition(window, positionPath);

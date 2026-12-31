@@ -2,7 +2,7 @@ Set up ModelSwitcher for me on this computer.
 
 ModelSwitcher is a Windows app that starts one local LLM server at a time (llama.cpp or Strata), with settings made for this computer, so that OpenCode can use it. It has no settings window: everything is in a JSON file that you will write.
 
-You should be in the application's folder, which has ModelSwitcher.exe and a docs folder in it. (In a copy of the source code there is ModelSwitcher.vcxproj instead.) If that isn't so, stop and tell me to open the right folder.
+You should be in the application's folder, which has ModelSwitcher.exe and a docs folder in it. (In a copy of the source code there is CMakeLists.txt instead.) If that isn't so, stop and tell me to open the right folder.
 
 Read docs/setup-guide.md completely and follow it. docs/model-lists.md explains every field, docs/opencode.md the OpenCode part, and docs/models.example.json is a complete example.
 

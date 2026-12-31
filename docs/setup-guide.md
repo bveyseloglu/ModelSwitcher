@@ -18,7 +18,7 @@ People can follow it too: the steps are the same by hand.
 | The folder has | It is | Put the model list | Afterwards |
 |---|---|---|---|
 | `ModelSwitcher.exe` | The app | Next to `ModelSwitcher.exe` | Restart the app |
-| `ModelSwitcher.vcxproj` | The source code | Next to `ModelSwitcher.vcxproj` | Build, then restart the app; see [CLAUDE.md](https://github.com/bveyseloglu/ModelSwitcher/blob/main/CLAUDE.md) |
+| `CMakeLists.txt` | The source code | Next to `CMakeLists.txt` | Build, then restart the app; see [CLAUDE.md](https://github.com/bveyseloglu/ModelSwitcher/blob/main/CLAUDE.md) |
 
 If you are in the `bin` folder of the source code, go one folder up: the next build replaces the list in `bin`.
 

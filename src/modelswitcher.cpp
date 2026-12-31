@@ -330,7 +330,7 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
     const QJsonArray list = document.array();
     if (!file.exists() || (file.isOpen() && text.trimmed().isEmpty()) || (document.isArray() && list.isEmpty())) {
         m_needsSetup = true;
-        set(Idle, tr("No models yet"));
+        set(Idle, tr("No model loaded"));
         return;
     }
     if (list.isEmpty()) {

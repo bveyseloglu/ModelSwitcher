@@ -18,13 +18,14 @@ For AI agents that work on the source code of ModelSwitcher. To set up the app f
 |---|---|
 | Models, ports, engine arguments | `models.<computer name>.json`; fields in [model-lists.md](model-lists.md) |
 | Setup dialog and its prompt | `qml/SetupDialog.qml`, `docs/setup-prompt.txt` |
-| Loading, ejecting, speed, usage | `modelswitcher.cpp` |
-| Start, window position, border color, single instance | `main.cpp` |
+| Loading, ejecting, speed, usage | `src/modelswitcher.cpp` |
+| Start, window position, border color, single instance | `src/main.cpp` |
 | Layout of the window | `qml/Main.qml`, `qml/ModelRow.qml` |
-| Colors | `qml/Theme.qml`; some are repeated in `taskbardot.cpp` |
+| Colors | `qml/Theme.qml`; some are repeated in `src/taskbardot.cpp` |
 | When the border lights up | `qml/BorderFlash.qml` |
 | About dialog | `qml/AboutDialog.qml` |
-| Version | `version.h` |
+| Version | `project(...)` in `CMakeLists.txt` |
+| Build, list of source files, release | `CMakeLists.txt`, `CMakePresets.json` |
 | Runtime data, not in Git | `logs\` |
 
 ## Add or change a setup
@@ -55,23 +56,17 @@ Loading in the copy still unloads Ollama's models (rule 3).
 
 ## Pack a release
 
-The Release build puts everything the app needs in `bin`, with `README.md` and `docs`. `bin` also has the developer's own model list, which must not be in a release. This makes a clean zip in `build`:
+After the Release build:
 
 ```powershell
-$version = [regex]::Match((Get-Content version.h -Raw), 'APP_VERSION "(.+?)"').Groups[1].Value
-$folder = 'build\release\ModelSwitcher'
-if (Test-Path build\release) { Remove-Item build\release -Recurse }
-New-Item -ItemType Directory $folder | Out-Null
-Copy-Item bin\* $folder -Recurse -Exclude 'models*.json', 'logs', '*.pdb', '*.ilk'
-Copy-Item docs\models.example.json "$folder\docs"
-Compress-Archive $folder "build\ModelSwitcher-$version.zip" -Force
+cpack --preset release
 ```
 
-Users need the Visual C++ runtime; its installer, `vc_redist.x64.exe`, is in the folder.
+This makes `build\ModelSwitcher-<version>.zip` with the app, Qt, the Visual C++ runtime, `README.md` and `docs`. What goes in comes from the `install` commands in `CMakeLists.txt`, not from `bin`, so the developer's own model list stays out.
 
 ## Diagnose a failure
 
 1. `logs\<id>.log`: output of the server. The status line shows its last line.
 2. `logs\<id>.engine.log`: output of Strata's engine.
 3. `logs\<id>.profile.json`: the Strata settings with the placeholders filled in. Wrong paths are easy to see here.
-4. The timeouts are at the top of `modelswitcher.cpp`: 30 seconds until the memory is free, 5 minutes to load.
+4. The timeouts are at the top of `src/modelswitcher.cpp`: 30 seconds until the memory is free, 5 minutes to load.
