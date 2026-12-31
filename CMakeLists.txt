@@ -97,7 +97,7 @@ target_link_libraries(ModelSwitcher PRIVATE
 )
 
 # After each build, the program can be started from its folder: Qt is next to it, and so are the model lists,
-# which it reads there, and the documentation, which is for the user and their AI.
+# which it reads there, the documentation, which is for the user and their AI, and the licenses, which the About dialog opens.
 set(windeployqt_options --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml" --no-compiler-runtime --no-system-dxc-compiler --verbose 0)
 add_custom_command(TARGET ModelSwitcher POST_BUILD
     COMMAND Qt6::windeployqt ${windeployqt_options} "$<TARGET_FILE:ModelSwitcher>"
@@ -115,13 +115,16 @@ add_custom_target(copy_lists_and_docs ALL
 # The release: a zip with everything that a user needs, without the developer's own model lists.
 install(TARGETS ModelSwitcher RUNTIME DESTINATION .)
 install(FILES README.md DESTINATION .)
-install(DIRECTORY docs DESTINATION .)
+install(DIRECTORY docs licenses DESTINATION .)
+install(FILES LICENSE DESTINATION licenses RENAME LICENSE.txt)
 install(CODE "
     execute_process(
         COMMAND \"$<TARGET_FILE:Qt6::windeployqt>\" --release --qmldir \"${CMAKE_CURRENT_SOURCE_DIR}/qml\"
             --no-compiler-runtime --no-system-dxc-compiler --verbose 0 \"\${CMAKE_INSTALL_PREFIX}/ModelSwitcher.exe\"
         COMMAND_ERROR_IS_FATAL ANY
     )
+    # A part of Windows, which windeployqt copies from there. Every Windows that Qt supports has it.
+    file(REMOVE \"\${CMAKE_INSTALL_PREFIX}/icuuc.dll\")
 ")
 set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION .)
 include(InstallRequiredSystemLibraries)

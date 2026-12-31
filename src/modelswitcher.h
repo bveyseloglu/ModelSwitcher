@@ -24,6 +24,7 @@ class ModelSwitcher : public QObject
     Q_PROPERTY(QStringList contextColumns READ contextColumns CONSTANT)
     Q_PROPERTY(bool needsSetup READ needsSetup CONSTANT)
     Q_PROPERTY(QString configPath READ configPath CONSTANT)
+    Q_PROPERTY(QString qtVersion READ qtVersion CONSTANT)
     Q_PROPERTY(QString activeId READ activeId NOTIFY changed)
     Q_PROPERTY(QString activeLabel READ label NOTIFY changed)
     Q_PROPERTY(QString lastUsedId READ lastUsedId NOTIFY changed)
@@ -49,6 +50,7 @@ public:
     QVariantList models() const { return m_models; }                        // as in the list, plus "columns": the setup in each column, or null
     QStringList contextColumns() const { return m_contextColumns; }         // the context sizes of all models, such as 128K, smallest first
     bool needsSetup() const { return m_needsSetup; }                        // there is no model list yet, or it is empty
+    QString qtVersion() const { return QString::fromLatin1(qVersion()); }
     QString configPath() const { return m_configPath; }                     // the model list, relative to the folder of the program
     QString activeId() const { return m_activeId; }
     QString label() const;                                                  // full name of the active model
@@ -72,6 +74,7 @@ public:
     Q_INVOKABLE void activate(const QString &id);
     Q_INVOKABLE void eject();
     Q_INVOKABLE void copySetupPrompt() const;                               // to the clipboard: tells an AI how to set up the app
+    Q_INVOKABLE void openLicenses() const;                                  // the folder next to the program
     Q_INVOKABLE QString computerSpecs() const;                              // processor, graphics card and its memory, on one line
 
 signals:

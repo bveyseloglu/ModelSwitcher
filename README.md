@@ -32,7 +32,7 @@ ModelSwitcher doesn't include or download engines and models.
 
 ## Get started
 
-1. **Get the app.** There is no download yet, so [build it](#build) first. The finished app is the folder `bin`.
+1. **Get the app.** Download the zip from the [latest release](https://github.com/bveyseloglu/ModelSwitcher/releases/latest) and extract it to a folder where you can create files, such as one in your user folder. You can also [build it](#build) yourself; the finished app is then the folder `bin`.
 2. **Start `ModelSwitcher.exe`.** While it has no models, it shows how to set it up.
 3. **Let your AI set it up.** Open the application's folder in your AI agent. If you built the app yourself, that is the project folder. Click **Copy Prompt** in the app and paste the prompt. The AI looks at your hardware and models, suggests settings, and writes the model list and the OpenCode configuration.
 4. **Restart the app** (if you built it yourself, build it once more before that). Your models are in the window now.
@@ -91,4 +91,9 @@ Keep your model list in the project folder, not in `bin`: each build copies it t
 | `qml` | The window |
 | `resources` | The icon and the properties of the exe |
 | `docs` | The documentation, also shipped with the app |
+| `licenses` | The licenses of Qt and its parts, also shipped with the app |
 | `cmake` | A helper script of the build |
+
+## License
+
+ModelSwitcher is under the [MIT License](https://github.com/bveyseloglu/ModelSwitcher/blob/main/LICENSE). It uses [Qt](https://www.qt.io) under the LGPL v3; the [licenses](licenses) folder has the texts and the notices of the code in Qt.

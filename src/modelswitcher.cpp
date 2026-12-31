@@ -2,6 +2,7 @@
 
 #include <QClipboard>
 #include <QCoreApplication>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -12,6 +13,7 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSettings>
+#include <QUrl>
 
 #include <winsock2.h>
 #include <windows.h>
@@ -437,6 +439,11 @@ void ModelSwitcher::copySetupPrompt() const
     QFile file(QStringLiteral(":/docs/setup-prompt.txt"));
     if (file.open(QIODevice::ReadOnly | QIODevice::Text))
         QGuiApplication::clipboard()->setText(QString::fromUtf8(file.readAll()));
+}
+
+void ModelSwitcher::openLicenses() const
+{
+    QDesktopServices::openUrl(QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + QStringLiteral("/licenses")));
 }
 
 QString ModelSwitcher::computerSpecs() const

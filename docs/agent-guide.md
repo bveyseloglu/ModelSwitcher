@@ -66,6 +66,8 @@ cpack --preset release
 
 This makes `build\ModelSwitcher-<version>.zip` with the app, Qt, the Visual C++ runtime, `README.md` and `docs`. What goes in comes from the `install` commands in `CMakeLists.txt`, not from `bin`, so the developer's own model list stays out.
 
+The folder `licenses` belongs to the Qt version that is shipped. After a change of the Qt version, update the version and the address in `licenses/README.txt`, and `Qt-third-party.txt` from the pages `*-attribution-*.html` of the documentation of that Qt.
+
 ## Diagnose a failure
 
 1. `logs\<id>.log`: output of the server. The status line shows its last line.

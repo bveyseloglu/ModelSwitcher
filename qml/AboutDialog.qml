@@ -73,12 +73,21 @@ GlassDialog {
 
         Name { text: qsTr("PC") }
         Value { text: dialog.computer }
+
+        Name { text: qsTr("Uses") }
+        Value { text: qsTr("Qt %1, under the LGPL v3").arg(Switcher.qtVersion) }
     }
 
     RowLayout {
         Layout.alignment: Qt.AlignRight
         Layout.topMargin: 10
         spacing: 8
+
+        GlassButton {
+            text: qsTr("Licenses")
+            glass.base: Theme.dialogButton
+            onClicked: Switcher.openLicenses()
+        }
 
         GitHubButton {}
 

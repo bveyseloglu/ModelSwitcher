@@ -15,7 +15,7 @@ $cmake = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 ```
 
 - The generator is CMake's default, the newest Visual Studio, so no developer prompt is needed. The CMake that comes with Qt can be too old to know that Visual Studio.
-- Release goes to `bin\`, Debug to `build\Debug\`. The build also runs `windeployqt` and copies the model lists (`models*.json`), `README.md` and `docs\` next to the program (`cmake/CopyListsAndDocs.cmake`). The docs are for end users and their AI too, so links from them to files outside `docs\` and `README.md` must be full GitHub addresses.
+- Release goes to `bin\`, Debug to `build\Debug\`. The build also runs `windeployqt` and copies the model lists (`models*.json`), `README.md`, `docs\` and `licenses\` next to the program (`cmake/CopyListsAndDocs.cmake`). The docs are for end users and their AI too, so links from them to files outside `docs\` and `README.md` must be full GitHub addresses.
 - Release can't be linked while `bin\ModelSwitcher.exe` is running. Closing the app also ejects the loaded model, so ask before closing it. To only check that the code compiles, build Debug.
 - There are no tests and no lint setup. The code compiles at warning level 4.
 - List a new QML file in `qml_files` and a new C++ file in `qt_add_executable`, both in `CMakeLists.txt`. The QML files are the module `ModelSwitcher`, compiled into the exe; there is no hand-written `.qrc` or `qmldir`.
