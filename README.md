@@ -2,7 +2,7 @@
 
 Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`.
 
-- **128K / 256K buttons** load that model. They are off while a model is loaded: eject it first. The one you used last has a silver outline while no model is loaded.
+- **128K / 256K buttons** load that model. They are off while a model is loaded: eject it first. Swift-Qwen4 has only a 256K setup. The one you used last has a silver outline while no model is loaded.
 - **Eject** frees the memory. If a model is running, it asks first. Closing the window also ejects the model, without asking. It is off when no model is loaded.
 - **Graph:** the write speed over the last 3, 5, 10 or 30 minutes (pick one under the graph), the speed right now, and the average over the time spent writing in that time. It drops to 0 while the model reads a prompt or waits.
 - **CPU, GPU, Memory:** how much of the processor, the NVIDIA card and the RAM is in use by all programs. These and the graph are updated every second.
@@ -12,7 +12,7 @@ Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`
 
 Loading a model also stops a server started by the old `start-...cmd` files (port 11436) and unloads Ollama's models. Ollama itself keeps running.
 
-The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from `models.json`: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens.
+The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from `models.json`: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens. For Swift-Qwen4 it is the benchmark with normal sampling, and for Mistral 5 Nano Ultra the speed in an OpenCode coding task.
 
 ## Files
 
