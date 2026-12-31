@@ -2,6 +2,8 @@
 
 Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`.
 
+![The ModelSwitcher window with Mistral 5 Nano loaded: model list, write speed graph, and CPU, GPU and memory use](docs/screenshot.png)
+
 More in [docs](docs/README.md): a user guide, all settings of the model lists, connecting OpenCode, and a guide for AI agents.
 
 - **128K / 256K buttons** load that model. While a model is loaded, the other buttons are off, and its own button ejects it, just like **Eject**. The one you used last has a silver outline while no model is loaded.
