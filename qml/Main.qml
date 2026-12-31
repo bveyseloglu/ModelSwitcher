@@ -74,6 +74,15 @@ ApplicationWindow {
         buildDate: window.buildDate
     }
 
+    SetupDialog {
+        id: setupDialog
+    }
+
+    Component.onCompleted: {
+        if (Switcher.needsSetup)
+            setupDialog.open()
+    }
+
     TitleBar {
         id: titleBar
 
@@ -92,6 +101,7 @@ ApplicationWindow {
         GlassPanel {
             Layout.fillWidth: true
             implicitHeight: rows.implicitHeight
+            visible: Switcher.models.length > 0
 
             // Not a layout: it would round the height of each row, and the animation would jump.
             Column {

@@ -1,46 +1,70 @@
 # ModelSwitcher
 
-Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`.
+A small Windows app for running local AI models with [OpenCode](https://opencode.ai). Click a button to load a model with the settings that suit your PC, and click again to free the memory.
 
 ![The ModelSwitcher window with Mistral 5 Nano loaded: model list, write speed graph, and CPU, GPU and memory use](docs/screenshot.png)
 
-More in [docs](docs/README.md): a user guide, all settings of the model lists, connecting OpenCode, and a guide for AI agents.
+A good local model fills most of a graphics card, so only one fits at a time, and each needs its own long command to run well. ModelSwitcher keeps those commands in one file and makes sure that the old model is gone before the next one starts.
 
-- **128K / 256K buttons** load that model. While a model is loaded, the other buttons are off, and its own button ejects it, just like **Eject**. The one you used last has a silver outline while no model is loaded.
-- The list shows only the model you used last. **Expand all** shows the others, five at a time: scroll with the mouse wheel to see more. Loading a model closes the list again.
-- **Eject** frees the memory. If a model is running, it asks first. Closing the window also ejects the model, without asking. It is off when no model is loaded.
-- **Graph:** the write speed over the last 3, 5, 10 or 30 minutes (pick one under the graph), the speed right now, and the average over the time spent writing in that time. It drops to 0 while the model reads a prompt or waits.
-- **CPU, GPU, Memory:** how much of the processor, the graphics card (NVIDIA or AMD) and the RAM is in use by all programs. These and the graph are updated every second.
-- The window opens where you last left it. If that place is no longer on a screen, it opens in the default place.
-- **Border:** yellow while a model is loading or ejecting. Then it flashes for a second: green when the model is ready, red when it failed. After ejecting, it just fades.
-- **Info button** in the title bar: shows the version, the build date, the model list in use (as a path relative to the program), and the processor, graphics card and graphics memory of the PC. Its **GitHub** button opens the project's page in the browser.
-- **Taskbar dot:** green while a model is running, yellow while one is loading, red otherwise. It can also show the average write speed of the last 3 minutes; that is off, set `kSpeedInDot` in `main.cpp` to turn it on.
-- A loaded model stays loaded until you eject it. Idle unloading is set to off.
-- In OpenCode, pick the same model under the ModelSwitcher provider. Each setup has its own port, so picking one that isn't loaded gives a connection error instead of an answer from the wrong model.
+- **One click** loads a model with the context size you choose, such as 128K or 256K tokens.
+- **One model at a time:** it stops its previous model, unloads those of Ollama, and waits until the memory is free.
+- **Live speed:** a graph of the tokens per second, and the last speed of every model on its button.
+- **CPU, GPU and memory use** at a glance, with NVIDIA and AMD cards.
+- **Set up by your AI:** the app gives you a prompt, and your AI agent writes the configuration for your computer.
 
-Loading a model also stops a server started by the old `start-...cmd` files (port 11436) and unloads Ollama's models. Ollama itself keeps running.
+ModelSwitcher is at version 0.1: an early version that can still change.
 
-The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from the model list.
+## What you need
 
-The size under each model name is that of its model files in GB (10^9 bytes). It is the `size` in the model list, typed in by hand.
+- Windows 10 or 11, 64-bit
+- An engine that runs the models: [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) or Strata
+- At least one model for it, such as a `.gguf` file for llama.cpp
+- [OpenCode](https://opencode.ai), or another program that can use an OpenAI-compatible server
 
-## Model lists
+ModelSwitcher doesn't include or download engines and models.
 
-Each computer has its own model list, because the models, folders and graphics settings differ. When it starts, the app looks for `models.<computer name>.json` and uses `models.json` if there is none. `models.json` is only an example: its model doesn't exist, so its buttons can't load anything.
+## Get started
 
-To make your own list, copy `models.json`, put the computer's name in the file name (`echo %COMPUTERNAME%` in a command prompt shows it), change the settings and build. Git ignores these lists, so back them up yourself. [Model lists](docs/model-lists.md) explains every field.
+1. **Get the app.** There is no download yet, so [build it](#build) first. The finished app is the folder `bin`.
+2. **Start `ModelSwitcher.exe`.** While it has no models, it shows how to set it up.
+3. **Let your AI set it up.** Open the application's folder in an AI agent that can work with files, such as Claude Code. If you built the app yourself, that is the project folder. Click **Copy Prompt** in the app and paste the prompt. The AI looks at your hardware and models, suggests settings, and writes the model list and the OpenCode configuration.
+4. **Restart the app** (if you built it yourself, build it once more before that). Your models are in the window now.
 
-## Files
+No AI at hand? Follow the [setup guide](docs/setup-guide.md) yourself, starting from the [example](docs/models.example.json).
 
-| Path | Contents |
+## Use it
+
+1. Click a button next to a model. Each button is one context size; the number on it is the speed in tokens per second, or 0 if it isn't known yet.
+2. Wait until the button is green.
+3. Select the same model and context size in OpenCode.
+4. Click **Eject** when you are done.
+
+Good to know:
+
+- **Closing the window ejects the model without asking.** Minimize it instead.
+- Selecting a model in OpenCode doesn't load it. If another one is loaded, you get a connection error, never an answer from the wrong model.
+- With the recommended settings, other computers can't reach the model servers.
+
+## Documentation
+
+| Page | Contents |
 |---|---|
-| `models.<computer name>.json` | Your model list, not in Git. Everything about the models: names, sizes, speeds, ports, server commands, Strata's settings (`profile`) and the engine's program name (`process`). Each build copies it to `bin`. |
-| `models.json` | The example, used if the computer has no list of its own. |
-| `bin\models*.json` | The copies the app reads when it starts. A change here works after a restart, but the next build replaces them, so make lasting changes in the originals. |
-| `logs` | Output of each model server, the last speed of each setup (`speeds.json`; delete it to go back to the original speeds), the last used setup (`last-used.txt`) and the position of the window (`window-position.txt`) |
+| [User guide](docs/user-guide.md) | The window, the colors, and what to do when something goes wrong |
+| [Setup guide](docs/setup-guide.md) | Setting up the app, written for AI agents |
+| [Model lists](docs/model-lists.md) | Every field of the configuration file, with an example |
+| [OpenCode](docs/opencode.md) | Connecting OpenCode to the models |
+| [Agent guide](docs/agent-guide.md) | For AI agents that work on the source code |
 
-If a port or a model ID changes, change it in `%USERPROFILE%\.config\opencode\opencode.json` too.
+The same pages are in the `docs` folder next to the program.
 
 ## Build
 
-Open `ModelSwitcher.sln` in Visual Studio 2022 or newer with the v143 build tools and the Qt VS Tools extension and build Release x64. It uses the default Qt version set in the extension (**Extensions > Qt VS Tools > Qt Versions**); that must be an MSVC x64 one, such as 6.10.1 `msvc2022_64`. The build also copies the Qt files into `bin`.
+You need:
+
+- Visual Studio 2022 or newer with the C++ tools (v143)
+- Qt 6 for MSVC x64, such as 6.10.1 `msvc2022_64`
+- the Qt VS Tools extension, with that Qt version as the default (**Extensions > Qt VS Tools > Qt Versions**)
+
+Open `ModelSwitcher.sln` and build **Release x64**. The app, the Qt files and the documentation go to `bin`.
+
+Keep your model list in the project folder, not in `bin`: each build copies it there. Git ignores it, so back it up yourself.

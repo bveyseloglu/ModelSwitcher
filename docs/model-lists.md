@@ -1,15 +1,19 @@
 # Model lists
 
-All models and their settings are in JSON files in the project folder. The app has no settings window.
+All models and their settings are in a JSON file. The app has no settings window. An AI can write the file for you: see the [setup guide](setup-guide.md).
 
 ## Which file is used
 
 1. `models.<computer name>.json`, if there is one for this computer
-2. otherwise `models.json`, which is only an example
+2. otherwise `models.json`
 
-To see the computer's name, run `echo %COMPUTERNAME%` in a command prompt. Git ignores the lists with a computer's name, so they stay on that computer: back them up yourself. Don't copy settings between computers without checking them: paths, engines and graphics settings differ.
+Without either, or with an empty list (`[]`), the app shows how to set it up when it starts.
 
-The app reads the **copies next to the program** when it starts. After changing a file in the project folder, build the project (it copies the lists) and restart the app. For a quick try you can edit the copy in `bin`, but the next build overwrites it.
+To see the computer's name, run `echo %COMPUTERNAME%` in a command prompt. Don't copy settings between computers without checking them: paths, engines and graphics settings differ.
+
+The app reads the file **next to `ModelSwitcher.exe`** when it starts, so restart it after a change. Keep a copy of your list somewhere else.
+
+If you build the app yourself, keep the list in the project folder instead. The build copies it next to the program; a change made only in `bin` is lost with the next build. Git ignores the lists, so it can't bring them back. The [example](models.example.json) isn't used by the app.
 
 ## Structure
 
@@ -65,7 +69,7 @@ The setups are shortened here; [below](#example-llamacpp) is a complete one.
 | Placeholder | Becomes | Works in |
 |---|---|---|
 | `${NAME}` | The environment variable `NAME`, such as `${LOCALAPPDATA}` or `${USERPROFILE}`, with `/` instead of `\` | `program`, `args`, `env`, `profile` |
-| `${APP}` | The project folder, which contains `logs` | `program`, `args`, `env`, `profile` |
+| `${APP}` | The folder that contains `logs`: that of the program, or the project folder if you build the app yourself | `program`, `args`, `env`, `profile` |
 | `${PROFILE}` | The path of the written profile file | `args` |
 | `${PATH}` | The search path, with its backslashes | `env`. Not in `profile`, where the backslashes break the JSON. |
 
@@ -73,7 +77,7 @@ Write paths with `/`. A `\` in JSON has to be doubled (`\\`).
 
 ## Example: llama.cpp
 
-A complete setup, the first one in `models.json`. Replace the paths, and set the performance options for your graphics card.
+A complete setup, the first one in [models.example.json](models.example.json). Replace the paths, and set the performance options for your graphics card.
 
 ```json
 {
@@ -119,7 +123,7 @@ Copy a setup of the same model family from this computer's list and change it, b
 1. Find out which list this computer uses.
 2. Copy a model with the same engine and change its fields. Set `process` to the program that holds the model.
 3. Give every setup a new `id` and a port that no other setup in the list uses.
-4. [Check the file](#check-your-changes), build and restart the app.
+4. [Check the file](#check-your-changes) and restart the app; with the source code, build first.
 5. Add the setups to [OpenCode](opencode.md).
 
 ### Change a port or an ID
@@ -132,13 +136,13 @@ Delete its entry from the list and its setups from `opencode.json`. The model fi
 
 ### Add a computer
 
-1. Copy `models.json`, or the list of a similar computer, and name the copy `models.<computer name>.json`.
+1. Copy [models.example.json](models.example.json), or the list of a similar computer, and name the copy `models.<computer name>.json`.
 2. Change the paths and graphics settings for that computer.
-3. Build there and restart the app.
+3. Restart the app; with the source code, build first.
 
 ## Check your changes
 
-In PowerShell, in the project folder. It prints every setup, or an error if the JSON has a mistake:
+In PowerShell, in the folder of the list. It prints every setup, or an error if the JSON has a mistake. The [setup guide](setup-guide.md#5-check-it) has a longer check that also finds wrong ports, IDs and paths.
 
 ```powershell
 (Get-Content "models.$env:COMPUTERNAME.json" -Raw -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_.configs } | Format-Table id, context, port

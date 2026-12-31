@@ -17,6 +17,7 @@ class ModelSwitcher : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantList models READ models CONSTANT)
+    Q_PROPERTY(bool needsSetup READ needsSetup CONSTANT)
     Q_PROPERTY(QString configPath READ configPath CONSTANT)
     Q_PROPERTY(QString activeId READ activeId NOTIFY changed)
     Q_PROPERTY(QString activeLabel READ label NOTIFY changed)
@@ -41,6 +42,7 @@ public:
     ~ModelSwitcher() override;
 
     QVariantList models() const { return m_models; }
+    bool needsSetup() const { return m_needsSetup; }                        // there is no model list yet, or it is empty
     QString configPath() const { return m_configPath; }                     // the model list, relative to the folder of the program
     QString activeId() const { return m_activeId; }
     QString label() const;                                                  // full name of the active model
@@ -63,6 +65,7 @@ public:
 
     Q_INVOKABLE void activate(const QString &id);
     Q_INVOKABLE void eject();
+    Q_INVOKABLE void copySetupPrompt() const;                               // to the clipboard: tells an AI how to set up the app
     Q_INVOKABLE QString computerSpecs() const;                              // processor, graphics card and its memory, on one line
 
 signals:
@@ -104,6 +107,7 @@ private:
     QString m_root;
     QString m_configPath;
     QVariantList m_models;
+    bool m_needsSetup = false;
     QHash<QString, QJsonObject> m_configs;
     QStringList m_engines{QStringLiteral("llama-server.exe")};   // programs that hold a model; the old cmd files used this one
     QString m_activeId;     // the model being loaded or running

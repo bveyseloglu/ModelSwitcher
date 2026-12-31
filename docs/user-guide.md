@@ -2,10 +2,16 @@
 
 ModelSwitcher starts one local AI model at a time, with settings made for your computer, so that OpenCode can use it. Only one model fits in memory, so loading a model first removes the previous one.
 
+## Set it up
+
+Without a model list, the app shows a dialog when it starts. Open the application's folder in an AI agent that can work with files, such as Claude Code, click **Copy Prompt**, and paste the prompt there. The AI looks at your computer, suggests settings, and writes the model list and the OpenCode configuration. Then restart the app. The dialog comes back at every start until there is a model.
+
+To do it by hand, follow the [setup guide](setup-guide.md) yourself.
+
 ## First use
 
-1. Start `bin\ModelSwitcher.exe`.
-2. Click a speed button next to a model. Each button is one context size (128K or 256K tokens): how much text the model can take into account at once.
+1. Start `ModelSwitcher.exe`.
+2. Click a speed button next to a model. Each button is one context size (such as 128K or 256K tokens): how much text the model can take into account at once.
 3. Wait until the status line says that the model is ready and its button is green.
 4. Pick the same model and context size in OpenCode. If they aren't there yet, see [OpenCode](opencode.md).
 
@@ -14,7 +20,7 @@ Keep the window open (minimized is fine) while you use the model. **Closing it e
 ## The window
 
 - **Model list:** shows the model you used last. **Expand all** shows the others. With more than five models, scroll the list with the mouse wheel or the bar on its right edge, which appears while you scroll or point at it.
-- **Speed buttons:** the number is the average writing speed in tokens per second in that setup's last session. Before the first session it is a measured or estimated value from the model list; 0 means that it is not known yet. A silver outline marks the setup you used last.
+- **Speed buttons:** the number is the average writing speed in tokens per second in that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Before the first session it is a measured or estimated value from the model list; 0 means that it is not known yet. A silver outline marks the setup you used last.
 - **Graph:** the writing speed over the last 3, 5, 10 or 30 minutes. It is 0 while the model reads your prompt or waits.
 - **CPU, GPU, Memory:** what all programs on the computer use together. A dash means that there is no reading.
 - **Status line:** what the app is doing, or why something failed. Point at it to read a text that doesn't fit.
@@ -22,6 +28,8 @@ Keep the window open (minimized is fine) while you use the model. **Closing it e
 - **Info button** (the i in the title bar): shows the version, the build date and the model list in use (**Config**, relative to the folder of the program), and the processor, graphics card and graphics memory of the **PC**. **GitHub** opens the project's page in the browser.
 
 The window opens where you last left it.
+
+The app keeps its data in the folder `logs`: the output of each model server, the last speeds, the setup you used last and the position of the window.
 
 ## Colors
 
@@ -36,7 +44,7 @@ The window's border is yellow for as long as a model is loading or ejecting, and
 
 ## When you load a model
 
-1. **Preparing:** the app stops its previous model, unloads the models of Ollama and waits until no other model program is running. Ollama itself keeps running.
+1. **Preparing:** the app stops its previous model, unloads the models of Ollama and waits until no other model program is running. Ollama itself keeps running. A `llama-server` on port 11436 is stopped too.
 2. **Loading:** the model's server starts and reads the model into memory. The status line counts the seconds. To cancel, click **Eject**.
 3. **Ready:** the server answers. The model stays loaded until you eject it or close the app.
 
@@ -49,7 +57,7 @@ The window's border is yellow for as long as a model is loading or ejecting, and
 | "The model server could not start: ..." | The path in `program` is probably wrong. Check the [model list](model-lists.md). |
 | "... stopped. ..." | The server closed by itself. The message ends with the last line of its log; the rest is in `logs\<id>.log` and, for Strata, `logs\<id>.engine.log`. Often a model file is missing or there isn't enough memory. |
 | "... did not finish loading in 5 minutes." | Look in the same logs. |
-| "models... .json could not be read. ..." | The model list is missing or has a mistake. See [Check your changes](model-lists.md#check-your-changes). |
+| "models... .json could not be read. ..." | The model list has a mistake. See [Check your changes](model-lists.md#check-your-changes). |
 | OpenCode reports a connection error | The model selected in OpenCode isn't the one that is loaded. Select the same model **and** context size in both. |
 | The wrong speed is remembered | Close the app and delete `logs\speeds.json`. All buttons go back to the speeds of the model list. |
 | The window should go back to the default place | Close the app and delete `logs\window-position.txt`. |

@@ -63,6 +63,7 @@
     <None Include="qml\Main.qml" />
     <None Include="qml\ModelList.qml" />
     <None Include="qml\ModelRow.qml" />
+    <None Include="qml\SetupDialog.qml" />
     <None Include="qml\SpeedGraph.qml" />
     <None Include="qml\Theme.qml" />
     <None Include="qml\qmldir" />
@@ -82,18 +83,22 @@
     <None Include="qml\GlassPanel.qml" />
     <None Include="qml\TitleBar.qml" />
     <None Include="qml\TitleButton.qml" />
-    <None Include="models.json" />
+    <None Include="README.md" />
+    <None Include="docs\*" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Import Project="$(QtMsBuild)\qt.targets" Condition="Exists('$(QtMsBuild)\qt.targets')" />
-  <!-- The program reads the copies of the model lists next to it. The timestamp check in Visual Studio must not skip it. -->
+  <!-- The program reads the copies of the model lists next to it. The documentation is for the user and their AI. The timestamp check in Visual Studio must not skip them. -->
   <PropertyGroup>
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
-  <Target Name="CopyModelList" AfterTargets="Build">
+  <Target Name="CopyListsAndDocs" AfterTargets="Build">
     <ItemGroup>
-      <ModelList Include="$(ProjectDir)models.json;$(ProjectDir)models.*.json" />
+      <ModelList Include="$(ProjectDir)models*.json" />
+      <DocFile Include="$(ProjectDir)docs\*" />
     </ItemGroup>
     <Copy SourceFiles="@(ModelList)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectDir)README.md" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(DocFile)" DestinationFolder="$(OutDir)docs" SkipUnchangedFiles="true" />
   </Target>
 </Project>

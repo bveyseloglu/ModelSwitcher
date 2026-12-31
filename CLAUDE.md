@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-ModelSwitcher is a small Windows-only Qt 6 Quick app (C++20, MSVC, x64) that runs at most one local LLM server at a time for OpenCode. `README.md` describes the behavior the user sees; keep it and `docs/user-guide.md` in step with changes to that behavior. `docs/agent-guide.md` has rules and procedures for common tasks, `docs/model-lists.md` every field of the model lists.
+ModelSwitcher is a small Windows-only Qt 6 Quick app (C++20, MSVC, x64) that runs at most one local LLM server at a time for OpenCode. `README.md` introduces the app to newcomers and `docs/user-guide.md` describes the behavior the user sees; keep both in step with changes to that behavior. `docs/setup-guide.md` tells an AI how to set up the app for a user. `docs/agent-guide.md` has rules and procedures for common tasks, `docs/model-lists.md` every field of the model lists.
 
 ## Build
 
@@ -14,7 +14,7 @@ $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere
 ```
 
 - `QtInstall` in the `.vcxproj` is `$(DefaultQtVersion)`, the default version registered in Qt VS Tools (`HKCU\Software\QtProject\QtVsTools\Versions`). If none is registered, the build stops with "There's no Qt version assigned to project"; register one, or pass `/p:QtInstall=<Qt folder>\msvc2022_64`.
-- Release goes to `bin\`, Debug to `build\Debug\bin\`. The build also runs `windeployqt` and copies the model lists (`models*.json`) next to the program.
+- Release goes to `bin\`, Debug to `build\Debug\bin\`. The build also runs `windeployqt` and copies the model lists (`models*.json`), `README.md` and `docs\` next to the program. The docs are for end users and their AI too, so links from them to files outside `docs\` and `README.md` must be full GitHub addresses.
 - Release can't be linked while `bin\ModelSwitcher.exe` is running. Closing the app also ejects the loaded model, so ask before closing it. To only check that the code compiles, redirect the output with `/p:OutDir=<dir>\bin\ /p:IntDir=<dir>\obj\`.
 - There are no tests and no lint setup. The code compiles at warning level 4.
 - A new QML file must be added to both `qml.qrc` and `ModelSwitcher.vcxproj`. A new header with `Q_OBJECT` goes in as `QtMoc`, not `ClInclude`.
@@ -41,7 +41,7 @@ Each second `updateSpeed` polls the setup's `status` path. `readSpeed` tells the
 
 These are the only source of model data; nothing about specific models belongs in the code.
 
-- The app uses `models.%COMPUTERNAME%.json` if there is one, otherwise `models.json`, which is only an example for new users. Real models go in the computer's own list. Git ignores those lists (the repository is public), so Git can't restore them: don't delete them, for example with `git clean -x`, and don't add them.
+- The app uses `models.%COMPUTERNAME%.json` if there is one, otherwise `models.json`. If there is none, or it is empty, `needsSetup` is true and `SetupDialog.qml` opens at the start; its prompt is `docs/setup-prompt.txt`, embedded through `qml.qrc`. `docs/models.example.json` is only an example, which the app doesn't read. Real models go in the computer's own list. Git ignores those lists (the repository is public), so Git can't restore them: don't delete them, for example with `git clean -x`, and don't add them.
 - The app reads the copies next to the program, so an edit to an original in the project root needs a build and a restart.
 - `m_root`, the base of `logs\` and `${APP}`, is the nearest parent folder with a model list, so Release and Debug builds share the project's `logs\`.
 - `${NAME}` is replaced by an environment variable and `${APP}` by `m_root`. `${PROFILE}` (in `args` only) is the path of the file written from `profile` to `logs\<id>.profile.json`. Inside `profile`, don't use `${PATH}`: it keeps its backslashes, which breaks the JSON.

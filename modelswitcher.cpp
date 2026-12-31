@@ -1,8 +1,10 @@
 #include "modelswitcher.h"
 
+#include <QClipboard>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonValue>
@@ -319,12 +321,21 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
     QFile file(!QFile::exists(ownList) && QFile::exists(sharedList) ? sharedList : ownList);
     m_configPath = QDir::toNativeSeparators(appDir.relativeFilePath(file.fileName()));
     QJsonParseError error{};
-    QJsonArray list;
-    if (file.open(QIODevice::ReadOnly))
-        list = QJsonDocument::fromJson(file.readAll(), &error).array();
+    QJsonDocument document;
+    QByteArray text;
+    if (file.open(QIODevice::ReadOnly)) {
+        text = file.readAll();
+        document = QJsonDocument::fromJson(text, &error);
+    }
+    const QJsonArray list = document.array();
+    if (!file.exists() || (file.isOpen() && text.trimmed().isEmpty()) || (document.isArray() && list.isEmpty())) {
+        m_needsSetup = true;
+        set(Idle, tr("No models yet"));
+        return;
+    }
     if (list.isEmpty()) {
         const QString reason = !file.isOpen() ? file.errorString()
-                             : error.error != QJsonParseError::NoError ? error.errorString() : tr("It has no models.");
+                             : error.error != QJsonParseError::NoError ? error.errorString() : tr("It is not a list of models.");
         set(Failed, tr("%1 could not be read. %2").arg(QDir::toNativeSeparators(file.fileName()), reason));
         return;
     }
@@ -372,6 +383,13 @@ void ModelSwitcher::eject()
         return;
     m_nextId.clear();
     freeMemory();
+}
+
+void ModelSwitcher::copySetupPrompt() const
+{
+    QFile file(QStringLiteral(":/docs/setup-prompt.txt"));
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text))
+        QGuiApplication::clipboard()->setText(QString::fromUtf8(file.readAll()));
 }
 
 QString ModelSwitcher::computerSpecs() const
