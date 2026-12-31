@@ -7,6 +7,7 @@ Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`
 - **Eject** frees the memory. If a model is running, it asks first. Closing the window also ejects the model, without asking. It is off when no model is loaded.
 - **Graph:** the write speed over the last 3, 5, 10 or 30 minutes (pick one under the graph), the speed right now, and the average over the time spent writing in that time. It drops to 0 while the model reads a prompt or waits.
 - **CPU, GPU, Memory:** how much of the processor, the graphics card (NVIDIA or AMD) and the RAM is in use by all programs. These and the graph are updated every second.
+- The window opens where you last left it. If that place is no longer on a screen, it opens in the default place.
 - **Taskbar dot:** green while a model is running, yellow while one is loading, red otherwise. It can also show the average write speed of the last 3 minutes; that is off, set `kSpeedInDot` in `main.cpp` to turn it on.
 - A loaded model stays loaded until you eject it. Idle unloading is set to off.
 - In OpenCode, pick the same model under **Model Switcher**. Each setup has its own port, so picking one that isn't loaded gives a connection error instead of an answer from the wrong model.
@@ -31,7 +32,7 @@ To add a computer, copy one of the lists, put the computer's name in the file na
 | `models.<computer name>.json` | The same for one computer, used there instead of `models.json`. |
 | `bin\models*.json` | The copies the app reads when it starts. A change here works after a restart, but the next build replaces them, so make lasting changes in the originals. |
 | `models\qwen4-q4` | Only on the PC with the NVIDIA card: extra files Strata needs for `qwen4:latest`. The large files are hard links, so they take no extra space. |
-| `logs` | Output of each model server, and the last speed of each setup (`speeds.json`; delete it to go back to the original speeds) and the last used setup (`last-used.txt`) |
+| `logs` | Output of each model server, the last speed of each setup (`speeds.json`; delete it to go back to the original speeds), the last used setup (`last-used.txt`) and the position of the window (`window-position.txt`) |
 
 If a port or a model ID changes, change it in `%USERPROFILE%\.config\opencode\opencode.json` too.
 

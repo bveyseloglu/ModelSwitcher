@@ -57,6 +57,7 @@ public:
     int cpuPercent() const { return m_cpuPercent; }
     int gpuPercent() const { return m_gpuPercent; }
     int memoryPercent() const { return m_memoryPercent; }
+    QString logsPath() const { return m_root + QStringLiteral("/logs"); }
 
     Q_INVOKABLE void activate(const QString &id);
     Q_INVOKABLE void eject();

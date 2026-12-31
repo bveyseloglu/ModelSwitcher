@@ -65,6 +65,7 @@
     <None Include="qml\Theme.qml" />
     <None Include="qml\qmldir" />
     <None Include="qml\ConfigButton.qml" />
+    <None Include="qml\EjectButton.qml" />
     <None Include="qml\EjectDialog.qml" />
     <None Include="qml\ExpandButton.qml" />
     <None Include="qml\Glass.qml" />

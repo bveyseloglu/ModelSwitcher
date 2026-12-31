@@ -249,9 +249,7 @@ ApplicationWindow {
                 }
             }
 
-            GlassButton {
-                text: qsTr("Eject")
-                textColor: Theme.error
+            EjectButton {
                 glass.base: Theme.window
                 enabled: Switcher.loaded
                 onClicked: window.requestEject()

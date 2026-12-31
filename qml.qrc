@@ -6,6 +6,7 @@
         <file>qml/Theme.qml</file>
         <file>qml/qmldir</file>
         <file>qml/ConfigButton.qml</file>
+        <file>qml/EjectButton.qml</file>
         <file>qml/EjectDialog.qml</file>
         <file>qml/ExpandButton.qml</file>
         <file>qml/Glass.qml</file>

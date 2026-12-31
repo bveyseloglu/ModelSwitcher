@@ -1,10 +1,13 @@
 #include "modelswitcher.h"
 #include "taskbardot.h"
 
+#include <QFile>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSaveFile>
+#include <QScreen>
 #include <QStyleHints>
 #include <QTimer>
 #include <qqml.h>
@@ -52,6 +55,41 @@ static void showWhenDrawn(QQuickWindow *window)
     window->show();
 }
 
+// Puts the window where it was last time. Without a saved position, or if its title bar
+// would be out of reach because the screens have changed, Windows' default place is kept.
+static void restorePosition(QQuickWindow *window, const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return;     // first start
+    const QList<QByteArray> parts = file.readAll().simplified().split(' ');
+    bool xValid = false;
+    bool yValid = false;
+    const QPoint position(parts.value(0).toInt(&xValid), parts.value(1).toInt(&yValid));
+    if (!xValid || !yValid)
+        return;
+    const QRect titleBar(position, QSize(window->width(), 32));
+    const QList<QScreen *> screens = QGuiApplication::screens();
+    for (const QScreen *screen : screens) {
+        const QRect visible = titleBar & screen->availableGeometry();
+        if (visible.width() >= 60 && visible.height() >= 16) {
+            window->setPosition(position);
+            return;
+        }
+    }
+}
+
+static void savePosition(const QQuickWindow *window, const QString &path)
+{
+    if (window->windowStates() & Qt::WindowMinimized)
+        return;
+    QSaveFile file(path);
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(QByteArray::number(window->x()) + ' ' + QByteArray::number(window->y()));
+        file.commit();
+    }
+}
+
 int main(int argc, char *argv[])
 {
     // One window only: a second start brings the first one to the front.
@@ -84,15 +122,30 @@ int main(int argc, char *argv[])
     if (kSpeedInDot)
         dotTimer.start(15'000);
 
+    // Saved shortly after each move, so it isn't lost if the app doesn't close normally.
+    const QString positionPath = switcher.logsPath() + QStringLiteral("/window-position.txt");
+    QTimer positionTimer;
+    positionTimer.setSingleShot(true);
+    positionTimer.setInterval(500);
+
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
     if (!engine.rootObjects().isEmpty()) {
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        restorePosition(window, positionPath);
         styleFrame(window);
         QObject::connect(window, &QQuickWindow::frameSwapped, &app, [&] { graphics = {}; }, Qt::SingleShotConnection);
         showWhenDrawn(window);
+
+        QObject::connect(window, &QWindow::xChanged, &positionTimer, qOverload<>(&QTimer::start));
+        QObject::connect(window, &QWindow::yChanged, &positionTimer, qOverload<>(&QTimer::start));
+        QObject::connect(&positionTimer, &QTimer::timeout, window, [=] { savePosition(window, positionPath); });
+        QObject::connect(&app, &QCoreApplication::aboutToQuit, window, [&positionTimer, window, positionPath] {
+            if (positionTimer.isActive())
+                savePosition(window, positionPath);
+        });
     }
     return app.exec();
 }
