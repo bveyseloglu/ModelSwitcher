@@ -7,22 +7,27 @@ Item {
 
     required property var modelData
     required property int index
+    property real open: 1               // 0: hidden, 1: shown
+    property real lineOpacity: 1        // of the line above
 
     signal ejectRequested()
 
-    implicitHeight: 46
+    implicitHeight: 46 * open
+    visible: open > 0
+    opacity: open
+    clip: open < 1
 
     Rectangle {
         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 10; rightMargin: 10 }
         height: 1
         color: Theme.line
         visible: root.index > 0
+        opacity: root.lineOpacity
     }
 
     RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.rightMargin: 8
+        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 10; rightMargin: 8 }
+        height: 46
         spacing: 6
 
         ColumnLayout {

@@ -10,6 +10,25 @@ ApplicationWindow {
 
     readonly property int fullHeight: titleBar.height + content.implicitHeight + content.anchors.margins
 
+    // The model list shows one model until it is expanded.
+    property int currentModel: Math.max(0, modelOf(Switcher.lastUsedId))
+    property bool expanded: false
+    property real expansion: expanded ? 1 : 0
+    readonly property string activeId: Switcher.activeId
+
+    Behavior on expansion { NumberAnimation { duration: 250; easing.type: Easing.InOutCubic } }
+
+    onActiveIdChanged: {
+        if (activeId === "")
+            return
+        currentModel = modelOf(activeId)
+        expanded = false
+    }
+
+    function modelOf(id) {
+        return Switcher.models.findIndex(model => model.configs.some(config => config.id === id))
+    }
+
     function requestEject() {
         if (Switcher.state === Switcher.Ready)
             ejectDialog.open()
@@ -17,13 +36,22 @@ ApplicationWindow {
             Switcher.eject()    // still loading: nothing to lose
     }
 
-    // Fixed size
+    // Fixed size. The limits change in this order, as Windows cuts a height that is outside of them.
+    onFullHeightChanged: {
+        if (fullHeight > height) {
+            maximumHeight = fullHeight
+            height = fullHeight
+            minimumHeight = fullHeight
+        } else {
+            minimumHeight = fullHeight
+            height = fullHeight
+            maximumHeight = fullHeight
+        }
+    }
+
     width: 400
-    height: fullHeight
     minimumWidth: 400
     maximumWidth: 400
-    minimumHeight: fullHeight
-    maximumHeight: fullHeight
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinimizeButtonHint
     title: "Model Switcher"
     color: Theme.window
@@ -75,19 +103,38 @@ ApplicationWindow {
             Layout.fillWidth: true
             implicitHeight: rows.implicitHeight
 
-            ColumnLayout {
+            // Not a layout: it would round the height of each row, and the animation would jump.
+            Column {
                 id: rows
 
-                anchors.fill: parent
-                spacing: 0
+                width: parent.width
 
                 Repeater {
                     model: Switcher.models
 
                     ModelRow {
-                        Layout.fillWidth: true
+                        width: rows.width
+                        open: index === window.currentModel ? 1 : window.expansion
+                        lineOpacity: window.expansion
                         onEjectRequested: window.requestEject()
                     }
+                }
+
+                Rectangle {
+                    x: 10
+                    width: parent.width - 20
+                    height: 1
+                    color: Theme.line
+                    visible: expandButton.visible
+                }
+
+                ExpandButton {
+                    id: expandButton
+
+                    width: parent.width
+                    visible: Switcher.models.length > 1
+                    expanded: window.expanded
+                    onClicked: window.expanded = !window.expanded
                 }
             }
         }
@@ -176,12 +223,30 @@ ApplicationWindow {
                 id: status
 
                 Layout.fillWidth: true
-                text: Switcher.message
-                wrapMode: Text.Wrap
-                maximumLineCount: 4
+                text: Switcher.message.replace(/\s+/g, " ")
+                maximumLineCount: 1
                 elide: Text.ElideRight
                 font.pixelSize: 12
                 color: Switcher.state === Switcher.Failed ? Theme.error : Theme.text
+
+                HoverHandler {
+                    id: statusHover
+                }
+
+                // The whole text, if it doesn't fit.
+                ToolTip {
+                    id: statusTip
+
+                    visible: statusHover.hovered && status.truncated
+                    delay: 300
+                    width: Math.min(implicitWidth, 370)
+                    contentItem: Text {
+                        text: status.text
+                        wrapMode: Text.Wrap
+                        font: statusTip.font
+                        color: statusTip.palette.toolTipText
+                    }
+                }
             }
 
             GlassButton {

@@ -170,8 +170,11 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
         if (!engine.isEmpty() && !m_engines.contains(engine))
             m_engines.append(engine);
         const QJsonArray configs = model[QStringLiteral("configs")].toArray();
-        for (const QJsonValue &config : configs)
-            m_configs.insert(config[QStringLiteral("id")].toString(), config.toObject());
+        for (const QJsonValue &config : configs) {
+            QJsonObject setup = config.toObject();
+            setup[QStringLiteral("name")] = model[QStringLiteral("name")];
+            m_configs.insert(setup[QStringLiteral("id")].toString(), setup);
+        }
     }
     loadRecordedSpeeds();
     loadLastUsed();
@@ -343,7 +346,7 @@ void ModelSwitcher::startServer()
     }
 
     m_since.start();
-    set(Loading, tr("Loading %1...").arg(label()));
+    set(Loading, tr("Loading %1...").arg(shortLabel()));
     m_tick = [this] { checkHealth(); };
     m_timer.start(500);
 }
@@ -351,8 +354,8 @@ void ModelSwitcher::startServer()
 void ModelSwitcher::checkHealth()
 {
     if (m_since.hasExpired(kLoadTimeoutMs))
-        return fail(tr("%1 did not finish loading in 5 minutes.").arg(label()));
-    set(Loading, tr("Loading %1... %2 s").arg(label()).arg(m_since.elapsed() / 1000));
+        return fail(tr("%1 did not finish loading in 5 minutes.").arg(shortLabel()));
+    set(Loading, tr("Loading %1... %2 s").arg(shortLabel()).arg(m_since.elapsed() / 1000));
 
     const QJsonObject config = m_configs.value(m_activeId);
     const QUrl url(QStringLiteral("http://127.0.0.1:%1%2").arg(config[QStringLiteral("port")].toInt())
@@ -364,14 +367,14 @@ void ModelSwitcher::checkHealth()
             return;
         m_timer.stop();
         saveLastUsed();
-        set(Ready, tr("%1 is ready").arg(label()));
+        set(Ready, tr("%1 is ready").arg(shortLabel()));
         startSpeed();
     });
 }
 
 void ModelSwitcher::serverStopped()
 {
-    fail(tr("%1 stopped. %2").arg(label(), lastLogLine()));
+    fail(tr("%1 stopped. %2").arg(shortLabel(), lastLogLine()));
 }
 
 void ModelSwitcher::startSpeed()
@@ -624,4 +627,11 @@ QString ModelSwitcher::lastLogLine() const
 QString ModelSwitcher::label() const
 {
     return m_configs.value(m_activeId)[QStringLiteral("label")].toString();
+}
+
+QString ModelSwitcher::shortLabel() const
+{
+    const QJsonObject config = m_configs.value(m_activeId);
+    return QStringLiteral("%1 %2K").arg(config[QStringLiteral("name")].toString())
+                                   .arg(qRound(config[QStringLiteral("context")].toInt() / 1024.0));
 }

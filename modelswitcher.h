@@ -72,6 +72,7 @@ private:
 
     void set(State state, const QString &message);
     void fail(const QString &message);
+    QString shortLabel() const;     // fits the status line
     void freeMemory();
     void unloadOllama();
     void waitUntilFree();
