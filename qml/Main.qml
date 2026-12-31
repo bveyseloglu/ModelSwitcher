@@ -273,17 +273,9 @@ ApplicationWindow {
             }
 
             EjectButton {
-                id: ejectButton
-
                 glass.base: Theme.window
                 enabled: Switcher.loaded
                 onClicked: window.requestEject()
-
-                GlassToolTip {
-                    visible: ejectButton.hovered && ejectButton.enabled
-                    delay: 600
-                    text: qsTr("Unload the model. Closing the window does the same.")
-                }
             }
         }
     }

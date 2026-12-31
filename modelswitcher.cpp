@@ -9,11 +9,14 @@
 #include <QNetworkReply>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSettings>
 
 #include <winsock2.h>
 #include <windows.h>
+#include <dxgi.h>
 #include <iphlpapi.h>
 #include <tlhelp32.h>
+#include <wrl/client.h>
 
 #include <algorithm>
 #include <utility>
@@ -252,6 +255,39 @@ int readMemoryPercent()
     return GlobalMemoryStatusEx(&status) ? int(status.dwMemoryLoad) : -1;
 }
 
+// Only the model: "i9-9900K" from "Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz",
+// "Ryzen 7 9700X" from "AMD Ryzen 7 9700X 8-Core Processor".
+QString processorModel()
+{
+    const QSettings key(QStringLiteral(R"(HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0)"), QSettings::NativeFormat);
+    static const QRegularExpression extra(QStringLiteral(
+        R"(\((R|TM)\)|@.*|\bw(ith|/) Radeon.*|\b\d+th Gen\b|\b(Intel|AMD|CPU|Processor)\b|\b[\w-]+-Core\b|\bCore(?=\W+(TM\)\s*)?(i\d|Ultra)))"));
+    return key.value(QStringLiteral("ProcessorNameString")).toString().remove(extra).simplified();
+}
+
+// The graphics card with the most memory, such as "RX 9070 XT", and its memory in GB.
+QStringList graphicsSpecs()
+{
+    Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
+    if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))))
+        return {};
+    DXGI_ADAPTER_DESC1 best{};
+    Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
+    for (UINT i = 0; SUCCEEDED(factory->EnumAdapters1(i, &adapter)); ++i) {
+        DXGI_ADAPTER_DESC1 card{};
+        if (SUCCEEDED(adapter->GetDesc1(&card)) && !(card.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)
+            && card.DedicatedVideoMemory > best.DedicatedVideoMemory) {
+            best = card;
+        }
+    }
+    if (!best.DedicatedVideoMemory)
+        return {};
+    static const QRegularExpression extra(QStringLiteral(R"(\((R|TM)\)|\b(NVIDIA|GeForce|AMD|Radeon|Intel|GPU)\b)"));
+    // Windows reports slightly less than the card has, such as 15.9 GB.
+    return {QString::fromWCharArray(best.Description).remove(extra).simplified(),
+            QStringLiteral("%1 GB VRAM").arg(qRound(double(best.DedicatedVideoMemory) / (1 << 30)))};
+}
+
 } // namespace
 
 ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
@@ -336,6 +372,14 @@ void ModelSwitcher::eject()
         return;
     m_nextId.clear();
     freeMemory();
+}
+
+QString ModelSwitcher::computerSpecs() const
+{
+    QStringList specs{processorModel()};
+    specs += graphicsSpecs();
+    specs.removeAll(QString());
+    return specs.join(QStringLiteral(" · "));
 }
 
 void ModelSwitcher::set(State state, const QString &message)

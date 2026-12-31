@@ -49,8 +49,8 @@ The setups are shortened here; [below](#example-llamacpp) is a complete one.
 | Field | Meaning |
 |---|---|
 | `id` | Unique name without spaces, such as `qwen4-iq4xs-128k`. Also the name of its log files and the model ID in OpenCode. |
-| `label` | Full name, shown in tooltips and in the question before ejecting |
-| `speed` | Tokens per second shown until the app has measured it; `0` if unknown |
+| `label` | Full name, shown in the question before ejecting |
+| `speed` | Tokens per second shown until the app has measured it; `0` if unknown, which shows a dash |
 | `context` | Context size in tokens: 131072 is 128K, 262144 is 256K. This is only for display; the engine gets it from its own arguments. |
 | `port` | Port of the server. Every setup needs its own. |
 | `health` | Path that answers without an error once the model is loaded: `/v1/models` for Strata, `/health` for llama.cpp |

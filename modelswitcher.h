@@ -63,6 +63,7 @@ public:
 
     Q_INVOKABLE void activate(const QString &id);
     Q_INVOKABLE void eject();
+    Q_INVOKABLE QString computerSpecs() const;                              // processor, graphics card and its memory, on one line
 
 signals:
     void changed();

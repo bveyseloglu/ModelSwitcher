@@ -14,25 +14,25 @@ Keep the window open (minimized is fine) while you use the model. **Closing it e
 ## The window
 
 - **Model list:** shows the model you used last. **Expand all** shows the others.
-- **Speed buttons:** the number is the average writing speed in tokens per second in that setup's last session. Before the first session it is a measured or estimated value from the model list. A silver outline marks the setup you used last.
+- **Speed buttons:** the number is the average writing speed in tokens per second in that setup's last session. Before the first session it is a measured or estimated value from the model list, or a dash if there is none. A silver outline marks the setup you used last.
 - **Graph:** the writing speed over the last 3, 5, 10 or 30 minutes. It is 0 while the model reads your prompt or waits.
 - **CPU, GPU, Memory:** what all programs on the computer use together. A dash means that there is no reading.
 - **Status line:** what the app is doing, or why something failed. Point at it to read a text that doesn't fit.
 - **Eject:** removes the model from memory. If the model is running, the app asks first. The green button of the running model does the same.
-- **Info button** (the i in the title bar): shows the version, the build date and the model list in use (**Config**, relative to the folder of the program).
+- **Info button** (the i in the title bar): shows the version, the build date and the model list in use (**Config**, relative to the folder of the program), and the processor, graphics card and graphics memory of the **PC**.
 
 The window opens where you last left it.
 
 ## Colors
 
-The window's border is yellow for as long as a model is loading or ejecting, and flashes for a second when the status changes to another one. The dot next to the status line and the dot on the taskbar button keep showing it.
+The window's border is yellow for as long as a model is loading or ejecting, and flashes for a second when the model is ready or has failed. The dot next to the status line and the dot on the taskbar button keep showing it.
 
 | Status | Border | Dot in the window | Dot on the taskbar |
 |---|---|---|---|
 | Preparing, loading or ejecting | Yellow, stays on | Yellow, blinking | Yellow while loading, otherwise red |
 | Ready | Green flash | Green | Green |
 | Failed | Red flash | Red | Red |
-| No model loaded | Silver flash | Gray | Red |
+| No model loaded | No flash, the yellow fades | Gray | Red |
 
 ## When you load a model
 

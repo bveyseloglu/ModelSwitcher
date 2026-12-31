@@ -7,52 +7,79 @@ GlassDialog {
     id: dialog
 
     required property date buildDate
+    property string computer
 
+    width: 350
+    onAboutToShow: computer = Switcher.computerSpecs()
     onOpened: closeButton.forceActiveFocus(Qt.PopupFocusReason)
 
+    component Name: Label {
+        font.pixelSize: 12
+        font.weight: Font.DemiBold
+        color: Theme.text
+    }
+
+    component Value: Label {
+        Layout.fillWidth: true
+        elide: Text.ElideRight
+        font.pixelSize: 12
+        color: Theme.dialogDim
+    }
+
     RowLayout {
-        spacing: 16
+        spacing: 14
 
         Image {
-            Layout.preferredWidth: 64
-            Layout.preferredHeight: 64
+            Layout.preferredWidth: 48
+            Layout.preferredHeight: 48
             source: "qrc:/modelswitcher.ico"
             currentFrame: 7     // the largest size in the file, 256 pixels
             mipmap: true
         }
 
         ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4
+            spacing: 2
 
             Label {
                 text: "ModelSwitcher"
-                font.pixelSize: 15
+                font.pixelSize: 17
                 font.weight: Font.DemiBold
                 color: Theme.text
             }
 
-            Label {
+            Value {
                 text: qsTr("Version %1").arg(Qt.application.version)
-                font.pixelSize: 12
-                color: Theme.dialogDim
-            }
-
-            Label {
-                // In English, like the rest of the window.
-                text: qsTr("Built on %1").arg(dialog.buildDate.toLocaleString(Qt.locale("en_US"), "d MMMM yyyy, HH:mm"))
-                font.pixelSize: 12
-                color: Theme.dialogDim
-            }
-
-            Label {
-                Layout.fillWidth: true
-                text: qsTr("Config: %1").arg(Switcher.configPath)
-                elide: Text.ElideMiddle
-                font.pixelSize: 12
-                color: Theme.dialogDim
             }
         }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.topMargin: 8
+        Layout.bottomMargin: 8
+        Layout.preferredHeight: 1
+        color: Theme.line
+    }
+
+    GridLayout {
+        columns: 2
+        columnSpacing: 14
+        rowSpacing: 6
+
+        Name { text: qsTr("Built") }
+        Value {
+            // In English, like the rest of the window.
+            text: dialog.buildDate.toLocaleString(Qt.locale("en_US"), "d MMMM yyyy, HH:mm")
+        }
+
+        Name { text: qsTr("Config") }
+        Value {
+            text: Switcher.configPath
+            elide: Text.ElideMiddle
+        }
+
+        Name { text: qsTr("PC") }
+        Value { text: dialog.computer }
     }
 
     GlassButton {
