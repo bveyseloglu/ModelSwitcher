@@ -5,7 +5,7 @@ import QtQuick.Shapes
 import ModelSwitcher
 
 // Write speed over the last minutes, with the current and average speed above it.
-Rectangle {
+GlassPanel {
     id: root
 
     readonly property var history: Switcher.speedHistory
@@ -19,9 +19,6 @@ Rectangle {
     }
 
     implicitHeight: column.implicitHeight + 16
-    radius: 8
-    color: Theme.panel
-    border.color: Theme.line
 
     ColumnLayout {
         id: column

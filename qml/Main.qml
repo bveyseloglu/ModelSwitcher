@@ -8,6 +8,13 @@ ApplicationWindow {
 
     readonly property bool busy: Switcher.state === Switcher.Loading || Switcher.state === Switcher.Ejecting
 
+    function requestEject() {
+        if (Switcher.state === Switcher.Ready)
+            ejectDialog.open()
+        else
+            Switcher.eject()    // still loading: nothing to lose
+    }
+
     width: 400
     height: content.implicitHeight + 24
     minimumWidth: 380
@@ -53,12 +60,9 @@ ApplicationWindow {
             }
         }
 
-        Rectangle {
+        GlassPanel {
             Layout.fillWidth: true
             implicitHeight: rows.implicitHeight
-            radius: 8
-            color: Theme.panel
-            border.color: Theme.line
 
             ColumnLayout {
                 id: rows
@@ -71,6 +75,7 @@ ApplicationWindow {
 
                     ModelRow {
                         Layout.fillWidth: true
+                        onEjectRequested: window.requestEject()
                     }
                 }
             }
@@ -80,12 +85,9 @@ ApplicationWindow {
             Layout.fillWidth: true
         }
 
-        Rectangle {
+        GlassPanel {
             Layout.fillWidth: true
             implicitHeight: 34
-            radius: 8
-            color: Theme.panel
-            border.color: Theme.line
 
             RowLayout {
                 anchors.fill: parent
@@ -176,12 +178,7 @@ ApplicationWindow {
                 textColor: Theme.error
                 glass.base: Theme.window
                 enabled: Switcher.loaded
-                onClicked: {
-                    if (Switcher.state === Switcher.Ready)
-                        ejectDialog.open()
-                    else
-                        Switcher.eject()    // still loading: nothing to lose
-                }
+                onClicked: window.requestEject()
 
                 ToolTip.visible: hovered && enabled
                 ToolTip.delay: 600

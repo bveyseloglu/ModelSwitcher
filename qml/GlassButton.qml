@@ -12,8 +12,8 @@ Button {
 
     padding: 0
     font.pixelSize: 12
-    Keys.onReturnPressed: click()
-    Keys.onEnterPressed: click()
+    Keys.onReturnPressed: event => { if (!event.isAutoRepeat) click() }
+    Keys.onEnterPressed: event => { if (!event.isAutoRepeat) click() }
 
     transform: Translate { y: button.down ? 1 : 0 }
 

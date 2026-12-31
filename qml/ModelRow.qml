@@ -8,6 +8,8 @@ Item {
     required property var modelData
     required property int index
 
+    signal ejectRequested()
+
     implicitHeight: 46
 
     Rectangle {
@@ -50,6 +52,7 @@ Item {
 
             ConfigButton {
                 Layout.preferredWidth: Theme.columnWidth
+                onEjectRequested: root.ejectRequested()
             }
         }
     }
