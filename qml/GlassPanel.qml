@@ -6,7 +6,7 @@ Glass {
     // Clear white and black instead of "transparent", so that only the strength fades.
     sheenStart: hover.hovered ? Theme.panelGlassStart : "#00ffffff"
     sheenEnd: hover.hovered ? Theme.panelGlassEnd : "#00ffffff"
-    edge: hover.hovered ? Theme.panelEdge : Theme.line
+    edge: hover.hovered ? Theme.panelEdge : Theme.panelEdgeOff
     highlight: hover.hovered ? 0.09 : 0
     lowerEdge: hover.hovered ? "#2e000000" : "#00000000"
     shadow: hover.hovered ? "#38000000" : "#00000000"

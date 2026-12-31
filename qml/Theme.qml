@@ -13,6 +13,7 @@ QtObject {
     readonly property color panelGlassStart: "#0fffffff"
     readonly property color panelGlassEnd: "#03ffffff"
     readonly property color panelEdge: "#24bedcff"
+    readonly property color panelEdgeOff: "#15bedcff"  // looks like line; same tint as panelEdge, or the fade between them flashes
     readonly property color line: "#2c303a"
     readonly property color text: "#e8eaed"
     readonly property color dim: "#969dab"
