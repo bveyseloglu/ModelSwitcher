@@ -55,6 +55,7 @@
     <ClCompile Include="modelswitcher.cpp" />
     <ClCompile Include="taskbardot.cpp" />
     <ClInclude Include="taskbardot.h" />
+    <ClInclude Include="version.h" />
     <ResourceCompile Include="modelswitcher.rc" />
     <Image Include="modelswitcher.ico" />
     <QtMoc Include="modelswitcher.h" />
@@ -64,6 +65,8 @@
     <None Include="qml\SpeedGraph.qml" />
     <None Include="qml\Theme.qml" />
     <None Include="qml\qmldir" />
+    <None Include="qml\AboutDialog.qml" />
+    <None Include="qml\GlassDialog.qml" />
     <None Include="qml\BorderFlash.qml" />
     <None Include="qml\ConfigButton.qml" />
     <None Include="qml\EjectButton.qml" />

@@ -17,6 +17,7 @@ class ModelSwitcher : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantList models READ models CONSTANT)
+    Q_PROPERTY(QString configPath READ configPath CONSTANT)
     Q_PROPERTY(QString activeId READ activeId NOTIFY changed)
     Q_PROPERTY(QString activeLabel READ label NOTIFY changed)
     Q_PROPERTY(QString lastUsedId READ lastUsedId NOTIFY changed)
@@ -40,6 +41,7 @@ public:
     ~ModelSwitcher() override;
 
     QVariantList models() const { return m_models; }
+    QString configPath() const { return m_configPath; }                     // the model list, relative to the folder of the program
     QString activeId() const { return m_activeId; }
     QString label() const;                                                  // full name of the active model
     QString lastUsedId() const { return m_lastUsedId; }                     // the last model that was ready, also after a restart
@@ -99,6 +101,7 @@ private:
     QString lastLogLine() const;
 
     QString m_root;
+    QString m_configPath;
     QVariantList m_models;
     QHash<QString, QJsonObject> m_configs;
     QStringList m_engines{QStringLiteral("llama-server.exe")};   // programs that hold a model; the old cmd files used this one

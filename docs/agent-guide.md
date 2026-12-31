@@ -21,7 +21,9 @@ For AI agents that change the settings or the code of ModelSwitcher. Read [CLAUD
 | Start, window position, border color, single instance | `main.cpp` |
 | Layout of the window | `qml/Main.qml`, `qml/ModelRow.qml` |
 | Colors | `qml/Theme.qml`; some are repeated in `taskbardot.cpp` |
-| Flash of the border | `qml/BorderFlash.qml` |
+| When the border lights up | `qml/BorderFlash.qml` |
+| About dialog | `qml/AboutDialog.qml` |
+| Version | `version.h` |
 | Runtime data, not in Git | `logs\` |
 
 ## Add or change a setup

@@ -19,19 +19,20 @@ Keep the window open (minimized is fine) while you use the model. **Closing it e
 - **CPU, GPU, Memory:** what all programs on the computer use together. A dash means that there is no reading.
 - **Status line:** what the app is doing, or why something failed. Point at it to read a text that doesn't fit.
 - **Eject:** removes the model from memory. If the model is running, the app asks first. The green button of the running model does the same.
+- **Info button** (the i in the title bar): shows the version, the build date and the model list in use (**Config**, relative to the folder of the program).
 
 The window opens where you last left it.
 
 ## Colors
 
-The window's border flashes for a second when the status changes. The dot next to the status line and the dot on the taskbar button keep showing it.
+The window's border is yellow for as long as a model is loading or ejecting, and flashes for a second when the status changes to another one. The dot next to the status line and the dot on the taskbar button keep showing it.
 
-| Status | Border flash | Dot in the window | Dot on the taskbar |
+| Status | Border | Dot in the window | Dot on the taskbar |
 |---|---|---|---|
-| Preparing, loading or ejecting | Yellow | Yellow, blinking | Yellow while loading, otherwise red |
-| Ready | Green | Green | Green |
-| Failed | Red | Red | Red |
-| No model loaded | Silver | Gray | Red |
+| Preparing, loading or ejecting | Yellow, stays on | Yellow, blinking | Yellow while loading, otherwise red |
+| Ready | Green flash | Green | Green |
+| Failed | Red flash | Red | Red |
+| No model loaded | Silver flash | Gray | Red |
 
 ## When you load a model
 

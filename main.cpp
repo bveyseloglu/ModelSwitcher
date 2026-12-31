@@ -1,7 +1,9 @@
 #include "modelswitcher.h"
 #include "taskbardot.h"
+#include "version.h"
 
 #include <QColor>
+#include <QDateTime>
 #include <QFile>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -100,6 +102,15 @@ static void savePosition(const QQuickWindow *window, const QString &path)
     }
 }
 
+// When the exe was linked, from its header. __DATE__ would only be the last time that this file was compiled.
+static QDateTime buildDate()
+{
+    const auto *base = reinterpret_cast<const char *>(GetModuleHandleW(nullptr));
+    const auto *dos = reinterpret_cast<const IMAGE_DOS_HEADER *>(base);
+    const auto *headers = reinterpret_cast<const IMAGE_NT_HEADERS *>(base + dos->e_lfanew);
+    return QDateTime::fromSecsSinceEpoch(headers->FileHeader.TimeDateStamp);
+}
+
 int main(int argc, char *argv[])
 {
     // One window only: a second start brings the first one to the front.
@@ -114,6 +125,7 @@ int main(int argc, char *argv[])
 
     auto graphics = std::async(std::launch::async, createGraphicsDevice);
     QGuiApplication app(argc, argv);
+    app.setApplicationVersion(QStringLiteral(APP_VERSION));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     app.styleHints()->setColorScheme(Qt::ColorScheme::Dark);
 
@@ -141,6 +153,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+    engine.setInitialProperties({{QStringLiteral("buildDate"), buildDate()}});
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
     if (!engine.rootObjects().isEmpty()) {
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());

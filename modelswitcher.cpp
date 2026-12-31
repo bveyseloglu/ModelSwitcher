@@ -281,6 +281,7 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
     const QString ownList = appDir.filePath(QStringLiteral("models.%1.json").arg(qEnvironmentVariable("COMPUTERNAME")));
     const QString sharedList = appDir.filePath(QStringLiteral("models.json"));
     QFile file(!QFile::exists(ownList) && QFile::exists(sharedList) ? sharedList : ownList);
+    m_configPath = QDir::toNativeSeparators(appDir.relativeFilePath(file.fileName()));
     QJsonParseError error{};
     QJsonArray list;
     if (file.open(QIODevice::ReadOnly))

@@ -1,16 +1,16 @@
 import QtQuick
 import ModelSwitcher
 
-// Flashes the window's border once when the status changes: yellow when a model starts loading or ejecting,
-// green when it is ready, red when it failed and silver when it is ejected. It draws nothing itself:
-// Windows draws the border, and main.cpp gives it the frameColor.
+// Colors the window's border when the status changes. Yellow stays while a model is loading or ejecting.
+// Then the border flashes once: green when the model is ready, red when it failed and silver when it is ejected.
+// It draws nothing itself: Windows draws the border, and main.cpp gives it the frameColor.
 Item {
     id: root
 
     readonly property color frameColor: mix(Theme.windowEdge, color, strength)
 
     property color target           // color of the current status
-    property color color: target    // follows it; fades if the status changes during a flash
+    property color color: target    // follows it; fades if the status changes while the border is lit
     property real strength: 0
 
     Behavior on color {
@@ -45,11 +45,19 @@ Item {
             if (Qt.colorEqual(next, root.target))
                 return
             root.target = next
-            flash.restart()
+            flash.stop()
+            light.stop()
+            if (Switcher.state === Switcher.Loading || Switcher.state === Switcher.Ejecting)
+                light.start()
+            else
+                flash.start()
         }
     }
 
-    // 1 second. It starts from the current strength, so a second change doesn't make it jump.
+    // Both start from the current strength, so a change in between doesn't make the color jump.
+    NumberAnimation { id: light; target: root; property: "strength"; to: 1; duration: 400; easing.type: Easing.InOutExpo }
+
+    // 1 second.
     SequentialAnimation {
         id: flash
 

@@ -8,6 +8,8 @@ ApplicationWindow {
 
     readonly property bool busy: Switcher.state === Switcher.Loading || Switcher.state === Switcher.Ejecting
 
+    required property date buildDate    // set by main.cpp
+
     readonly property color frameColor: borderFlash.frameColor  // of the window's border; main.cpp reads it
 
     readonly property int fullHeight: titleBar.height + content.implicitHeight + content.anchors.margins
@@ -66,10 +68,17 @@ ApplicationWindow {
         id: ejectDialog
     }
 
+    AboutDialog {
+        id: aboutDialog
+
+        buildDate: window.buildDate
+    }
+
     TitleBar {
         id: titleBar
 
         anchors { left: parent.left; right: parent.right; top: parent.top }
+        onAboutRequested: aboutDialog.open()
     }
 
     ColumnLayout {
