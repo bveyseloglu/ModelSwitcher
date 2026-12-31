@@ -22,7 +22,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="$(QtMsBuild)\qt_defaults.props" Condition="Exists('$(QtMsBuild)\qt_defaults.props')" />
   <PropertyGroup Label="QtSettings">
-    <QtInstall>C:\Qt\qt6.10.1</QtInstall>
+    <QtInstall>$(DefaultQtVersion)</QtInstall>
     <QtModules>core;gui;network;qml;quick;quickcontrols2</QtModules>
     <QtBuildConfig>release</QtBuildConfig>
     <QtBuildConfig Condition="'$(Configuration)'=='Debug'">debug</QtBuildConfig>
