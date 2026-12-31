@@ -370,5 +370,162 @@
         }
       }
     ]
+  },
+  {
+    "name": "Mistral 5 Nano",
+    "variant": "IQ2_XXS (2-bit)",
+    "size": 28.1,
+    "engine": "Strata",
+    "process": "strata-nemochonk.exe",
+    "configs": [
+      {
+        "id": "mistral5-iq2xxs-128k",
+        "label": "Mistral 5 Nano IQ2_XXS (2-bit) 128K",
+        "speed": 0.0,
+        "context": 131072,
+        "port": 11445,
+        "health": "/v1/models",
+        "status": "/status",
+        "program": "${LOCALAPPDATA}/Strata/terminal/current/python/python.exe",
+        "args": [
+          "-B",
+          "${LOCALAPPDATA}/Strata/terminal/current/strata.py",
+          "serve",
+          "--profile",
+          "${PROFILE}",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "11445",
+          "--offline"
+        ],
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONNOUSERSITE": "1",
+          "NCX_CPU_EXPERTS": "8",
+          "NCX_SPEC_SAMPLED": "1"
+        },
+        "profile": {
+          "exe": "component:strata-nemochonk",
+          "args": [
+            "--model",
+            "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS.gguf",
+            "--ctx",
+            "131072",
+            "--dmtp5",
+            "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+            "--mtp",
+            "1",
+            "--mtp-depth",
+            "2",
+            "--mtp-dir",
+            "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata"
+          ],
+          "cwd": "${LOCALAPPDATA}/Strata/terminal/current",
+          "tokenizer": "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/tokenizer-serve",
+          "model_name": "mistral5-iq2xxs-128k",
+          "arch": "nemochonk",
+          "log": "${APP}/logs/mistral5-iq2xxs-128k.engine.log",
+          "lib_dirs": [],
+          "port": 8080,
+          "idle_unload_s": 0,
+          "drafting": "off",
+          "family": "nemochonk",
+          "backend": "hip",
+          "nemochonk_dmtp5": "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+          "nemochonk_plan": {
+            "tier": "hybrid",
+            "tier_mode": "B",
+            "words": "the hot experts in video memory (9.4 of 22.5 GiB), the rest in RAM (14.7 GiB)",
+            "vram_use_gib": 15.2,
+            "ram_use_gib": 14.65,
+            "ssd_gib": 0.0
+          },
+          "sampling": {
+            "temperature": 1.0,
+            "top_p": 1.0,
+            "min_p": 0.005
+          },
+          "shape_title": "Mistral 5 Nano NemoChonk-Nano-95B-A7B",
+          "state_epoch": 2,
+          "host": "127.0.0.1",
+          "open_browser": false
+        }
+      },
+      {
+        "id": "mistral5-iq2xxs-256k",
+        "label": "Mistral 5 Nano IQ2_XXS (2-bit) 256K",
+        "speed": 0.0,
+        "context": 262144,
+        "port": 11446,
+        "health": "/v1/models",
+        "status": "/status",
+        "program": "${LOCALAPPDATA}/Strata/terminal/current/python/python.exe",
+        "args": [
+          "-B",
+          "${LOCALAPPDATA}/Strata/terminal/current/strata.py",
+          "serve",
+          "--profile",
+          "${PROFILE}",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "11446",
+          "--offline"
+        ],
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONNOUSERSITE": "1",
+          "NCX_CPU_EXPERTS": "8",
+          "NCX_SPEC_SAMPLED": "1"
+        },
+        "profile": {
+          "exe": "component:strata-nemochonk",
+          "args": [
+            "--model",
+            "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS.gguf",
+            "--ctx",
+            "262144",
+            "--dmtp5",
+            "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+            "--mtp",
+            "1",
+            "--mtp-depth",
+            "2",
+            "--mtp-dir",
+            "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata"
+          ],
+          "cwd": "${LOCALAPPDATA}/Strata/terminal/current",
+          "tokenizer": "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/tokenizer-serve",
+          "model_name": "mistral5-iq2xxs-256k",
+          "arch": "nemochonk",
+          "log": "${APP}/logs/mistral5-iq2xxs-256k.engine.log",
+          "lib_dirs": [],
+          "port": 8080,
+          "idle_unload_s": 0,
+          "drafting": "off",
+          "family": "nemochonk",
+          "backend": "hip",
+          "nemochonk_dmtp5": "${LOCALAPPDATA}/Strata/Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+          "nemochonk_plan": {
+            "tier": "hybrid",
+            "tier_mode": "B",
+            "words": "the hot experts in video memory (8.0 of 22.5 GiB), the rest in RAM (16.1 GiB)",
+            "vram_use_gib": 15.2,
+            "ram_use_gib": 16.06,
+            "ssd_gib": 0.0
+          },
+          "sampling": {
+            "temperature": 1.0,
+            "top_p": 1.0,
+            "min_p": 0.005
+          },
+          "shape_title": "Mistral 5 Nano NemoChonk-Nano-95B-A7B",
+          "state_epoch": 2,
+          "host": "127.0.0.1",
+          "open_browser": false
+        }
+      }
+    ]
   }
 ]
