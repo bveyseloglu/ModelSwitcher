@@ -11,13 +11,18 @@ Item {
     property color sheenEnd: Theme.glassEnd
     property color edge: Theme.glassEdge
     property real highlight: 0.16           // brightness of the upper edge
+    property color lowerEdge: "#2e000000"
     property color shadow: "#50000000"
     property real shadowSize: 8
     property real radius: 8
+    property int fadeTime: 180
 
-    Behavior on sheenStart { ColorAnimation { duration: 180 } }
-    Behavior on sheenEnd { ColorAnimation { duration: 180 } }
-    Behavior on edge { ColorAnimation { duration: 180 } }
+    Behavior on sheenStart { ColorAnimation { duration: root.fadeTime } }
+    Behavior on sheenEnd { ColorAnimation { duration: root.fadeTime } }
+    Behavior on edge { ColorAnimation { duration: root.fadeTime } }
+    Behavior on highlight { NumberAnimation { duration: root.fadeTime } }
+    Behavior on lowerEdge { ColorAnimation { duration: root.fadeTime } }
+    Behavior on shadow { ColorAnimation { duration: root.fadeTime } }
 
     RectangularShadow {
         anchors.fill: parent
@@ -90,6 +95,6 @@ Item {
         y: root.height - 2
         width: root.width - root.radius
         height: 1
-        color: "#2e000000"
+        color: root.lowerEdge
     }
 }
