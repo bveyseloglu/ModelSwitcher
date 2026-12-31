@@ -54,7 +54,7 @@ If there is no engine or no model, tell the user what would suit the hardware, w
 
 ModelSwitcher runs one model at a time, so each may use almost all of the memory.
 
-- **Context sizes:** the window has one column for each size, so **every model needs the same sizes in the same order**. One to three fit. 128K and 256K are usual for coding, but use smaller ones if the models or the memory need it. Never go above the model's own limit; the engine prints it when it loads the model (`n_ctx_train` in llama.cpp).
+- **Context sizes:** choose what suits each model; they don't need the same ones. The window has one column for each size that any model has, so use **at most three different sizes in the whole list**. More sizes work too, but make the window wider. 128K and 256K are usual for coding, but use smaller ones if the models or the memory need it. Never go above the model's own limit; the engine prints it when it loads the model (`n_ctx_train` in llama.cpp).
 - **Memory:** the model file, the context and some working memory must fit. The context can take many gigabytes. Leave about 1 GB of graphics memory for Windows, more if the screen is large.
 - **Model larger than the graphics memory:** put a part of it in the RAM. For mixture-of-experts models, keep all layers on the card and move experts to the processor (`--n-cpu-moe` in llama.cpp); for others, lower `-ngl`.
 - **Same model, two sizes:** the larger context often needs more of the model in the RAM, so the two setups can need different values.
@@ -86,7 +86,7 @@ function Get-Argument($setup, $name) { $i = [array]::IndexOf($setup.args, $name)
 function Expand-Name($text) { [regex]::Replace($text, '\$\{(\w+)\}', { param($m) [Environment]::GetEnvironmentVariable($m.Groups[1].Value) }) }
 $setups | Group-Object id | Where-Object Count -gt 1 | ForEach-Object { "ID used twice: $($_.Name)" }
 $setups | Group-Object port | Where-Object Count -gt 1 | ForEach-Object { "Port used twice: $($_.Name)" }
-if (@($list | ForEach-Object { $_.configs.context -join ',' } | Select-Object -Unique).Count -gt 1) { 'Context sizes differ between models' }
+if (@($setups.context | Select-Object -Unique).Count -gt 3) { 'More than three context sizes: the window gets wider' }
 foreach ($setup in $setups) {
     if ((Get-Argument $setup '--port') -ne "$($setup.port)") { "--port differs: $($setup.id)" }
     if (-not (Get-Command (Expand-Name $setup.program) -ErrorAction SilentlyContinue)) { "Program not found: $($setup.id)" }

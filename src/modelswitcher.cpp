@@ -268,6 +268,15 @@ QString processorModel()
 }
 
 // The graphics card with the most memory, such as "RX 9070 XT", and its memory in GB.
+// 131072 is 128K and 1048576 is 1M, but 200000 is 200K: round numbers count in thousands, the others in 1024s.
+QString contextLabel(int tokens)
+{
+    const double unit = tokens % 1000 == 0 ? 1000 : 1024;
+    const double thousands = tokens / unit;
+    return thousands < unit ? QStringLiteral("%1K").arg(qRound(thousands))
+                            : QStringLiteral("%1M").arg(QString::number(thousands / unit, 'g', 3));
+}
+
 QStringList graphicsSpecs()
 {
     Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
@@ -340,6 +349,7 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
         return;
     }
     m_models = list.toVariantList();
+    arrangeColumns();
     for (const QJsonValue &model : std::as_const(list)) {
         const QString engine = model[QStringLiteral("process")].toString().toLower();
         if (!engine.isEmpty() && !m_engines.contains(engine))
@@ -354,6 +364,43 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
     loadRecordedSpeeds();
     loadLastUsed();
     set(Idle, tr("No model loaded"));
+}
+
+// One column for each context size that any model has. A model with two setups of the same size gets two columns for it.
+void ModelSwitcher::arrangeColumns()
+{
+    struct Column { int tokens; QString label; };
+    QList<Column> columns;
+    const auto contextOf = [](const QVariant &setup) { return setup.toMap().value(QStringLiteral("context")).toInt(); };
+
+    for (const QVariant &model : std::as_const(m_models)) {
+        QHash<QString, int> used;
+        const QVariantList setups = model.toMap().value(QStringLiteral("configs")).toList();
+        for (const QVariant &setup : setups) {
+            const QString label = contextLabel(contextOf(setup));
+            const auto same = std::count_if(columns.cbegin(), columns.cend(), [&](const Column &c) { return c.label == label; });
+            if (++used[label] > same)
+                columns.append({contextOf(setup), label});
+        }
+    }
+    std::stable_sort(columns.begin(), columns.end(), [](const Column &a, const Column &b) { return a.tokens < b.tokens; });
+    for (const Column &column : std::as_const(columns))
+        m_contextColumns.append(column.label);
+
+    for (QVariant &entry : m_models) {
+        QVariantMap model = entry.toMap();
+        QVariantList setups = model.value(QStringLiteral("configs")).toList();
+        QVariantList cells;
+        for (const QString &label : std::as_const(m_contextColumns)) {
+            const auto setup = std::find_if(setups.begin(), setups.end(),
+                                            [&](const QVariant &s) { return contextLabel(contextOf(s)) == label; });
+            cells.append(setup == setups.end() ? QVariant::fromValue(nullptr) : *setup);
+            if (setup != setups.end())
+                setups.erase(setup);
+        }
+        model[QStringLiteral("columns")] = cells;
+        entry = model;
+    }
 }
 
 ModelSwitcher::~ModelSwitcher()
@@ -822,6 +869,6 @@ QString ModelSwitcher::label() const
 QString ModelSwitcher::shortLabel() const
 {
     const QJsonObject config = m_configs.value(m_activeId);
-    return QStringLiteral("%1 %2K").arg(config[QStringLiteral("name")].toString())
-                                   .arg(qRound(config[QStringLiteral("context")].toInt() / 1024.0));
+    return QStringLiteral("%1 %2").arg(config[QStringLiteral("name")].toString(),
+                                       contextLabel(config[QStringLiteral("context")].toInt()));
 }

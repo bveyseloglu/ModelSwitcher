@@ -21,6 +21,7 @@ class ModelSwitcher : public QObject
     QML_NAMED_ELEMENT(Switcher)
     QML_SINGLETON
     Q_PROPERTY(QVariantList models READ models CONSTANT)
+    Q_PROPERTY(QStringList contextColumns READ contextColumns CONSTANT)
     Q_PROPERTY(bool needsSetup READ needsSetup CONSTANT)
     Q_PROPERTY(QString configPath READ configPath CONSTANT)
     Q_PROPERTY(QString activeId READ activeId NOTIFY changed)
@@ -45,7 +46,8 @@ public:
     explicit ModelSwitcher(QObject *parent = nullptr);
     ~ModelSwitcher() override;
 
-    QVariantList models() const { return m_models; }
+    QVariantList models() const { return m_models; }                        // as in the list, plus "columns": the setup in each column, or null
+    QStringList contextColumns() const { return m_contextColumns; }         // the context sizes of all models, such as 128K, smallest first
     bool needsSetup() const { return m_needsSetup; }                        // there is no model list yet, or it is empty
     QString configPath() const { return m_configPath; }                     // the model list, relative to the folder of the program
     QString activeId() const { return m_activeId; }
@@ -94,6 +96,7 @@ private:
     void stopSpeed();
     void updateSpeed();
     void readSpeed(const QByteArray &answer);
+    void arrangeColumns();
     void loadRecordedSpeeds();
     void recordSpeed();
     void saveRecordedSpeeds();
@@ -111,6 +114,7 @@ private:
     QString m_root;
     QString m_configPath;
     QVariantList m_models;
+    QStringList m_contextColumns;
     bool m_needsSetup = false;
     QHash<QString, QJsonObject> m_configs;
     QStringList m_engines{QStringLiteral("llama-server.exe")};   // programs that hold a model; the old cmd files used this one

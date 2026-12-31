@@ -42,17 +42,9 @@ Item {
             Accessible.name: qsTr("About")
             onClicked: root.aboutRequested()
 
-            // The letter i in a circle, on whole pixels.
-            Rectangle {
+            InfoIcon {
                 anchors.centerIn: parent
-                width: 15
-                height: 15
-                radius: 7.5
-                color: "transparent"
-                border.color: aboutButton.iconColor
-
-                Rectangle { x: 7; y: 4; width: 1; height: 1; color: aboutButton.iconColor }
-                Rectangle { x: 7; y: 6; width: 1; height: 5; color: aboutButton.iconColor }
+                iconColor: aboutButton.iconColor
             }
         }
 

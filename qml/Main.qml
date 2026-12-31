@@ -12,6 +12,8 @@ ApplicationWindow {
 
     readonly property color frameColor: borderFlash.frameColor  // of the window's border; main.cpp reads it
 
+    // Room for three context sizes; each further one makes the window wider.
+    readonly property int fullWidth: 400 + Math.max(0, Switcher.contextColumns.length - 3) * (Theme.columnWidth + 6)
     readonly property int fullHeight: titleBar.height + content.implicitHeight + content.anchors.margins
 
     // The model list shows one model until it is expanded.
@@ -53,9 +55,9 @@ ApplicationWindow {
         }
     }
 
-    width: 400
-    minimumWidth: 400
-    maximumWidth: 400
+    width: fullWidth
+    minimumWidth: fullWidth
+    maximumWidth: fullWidth
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinimizeButtonHint
     title: "ModelSwitcher"
     color: Theme.window
@@ -127,13 +129,13 @@ ApplicationWindow {
                         }
 
                         Repeater {
-                            model: Switcher.models[0]?.configs ?? []
+                            model: Switcher.contextColumns
 
                             Label {
-                                required property var modelData
+                                required property string modelData
 
                                 Layout.preferredWidth: Theme.columnWidth
-                                text: qsTr("%1K").arg(Math.round(modelData.context / 1024))
+                                text: modelData
                                 horizontalAlignment: Text.AlignHCenter
                                 font.pixelSize: 11
                                 font.bold: true

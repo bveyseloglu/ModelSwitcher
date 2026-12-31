@@ -11,12 +11,18 @@ GlassDialog {
     closePolicy: Popup.CloseOnEscape    // a click next to it would lose the instructions
     onOpened: okButton.forceActiveFocus(Qt.PopupFocusReason)
 
-    Label {
-        Layout.fillWidth: true
-        text: qsTr("Set up ModelSwitcher")
-        font.pixelSize: 15
-        font.weight: Font.DemiBold
-        color: Theme.text
+    RowLayout {
+        spacing: 9
+
+        InfoIcon {}
+
+        Label {
+            Layout.fillWidth: true
+            text: qsTr("Set up ModelSwitcher")
+            font.pixelSize: 15
+            font.weight: Font.DemiBold
+            color: Theme.text
+        }
     }
 
     Label {

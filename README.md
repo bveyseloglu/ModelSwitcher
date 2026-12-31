@@ -12,7 +12,7 @@ A good local model fills most of a graphics card, so only one fits at a time, an
 - **CPU, GPU and memory use** at a glance, with NVIDIA and AMD cards.
 - **Set up by your AI:** the app gives you a prompt, and your AI agent writes the configuration for your computer.
 
-ModelSwitcher is at version 0.1: an early version that can still change.
+The current version is 1.0.
 
 ## What you need
 

@@ -35,7 +35,7 @@ For AI agents that work on the source code of ModelSwitcher. To set up the app f
    - ID: `id`, `profile.model_name` and `profile.log` (Strata) or `--alias` (llama.cpp)
    - port: `port` and `--port`
    - context: `context` and the engine's own argument (`--max-context`, `--ctx` or `-c`)
-3. Check that IDs and ports are unique in the list, that all models have the same context sizes in the same order, and that the files behind the paths exist on this computer.
+3. Check that IDs and ports are unique in the list, and that the files behind the paths exist on this computer.
 4. Make the same change in `opencode.json`; see [opencode.md](opencode.md#what-must-match-the-model-list).
 5. Build, so that the list is copied, and have the app restarted (rule 2).
 6. Say clearly if you didn't load the model. A valid file doesn't prove that the model starts.

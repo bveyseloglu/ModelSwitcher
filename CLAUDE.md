@@ -49,7 +49,7 @@ These are the only source of model data; nothing about specific models belongs i
 - `${NAME}` is replaced by an environment variable and `${APP}` by `m_root`. `${PROFILE}` (in `args` only) is the path of the file written from `profile` to `logs\<id>.profile.json`. Inside `profile`, don't use `${PATH}`: it keeps its backslashes, which breaks the JSON.
 - A setup's `id` is also the key in `logs\speeds.json` and the content of `logs\last-used.txt`, and names its log files.
 - The port and the ID appear several times within a setup (`port` and `--port`; `id` and `model_name` or `--alias`, plus the log path) and again in `%USERPROFILE%\.config\opencode\opencode.json`. Change them together.
-- The column headings in the window come from the first model's `configs`, so every model must list the same context sizes in the same order.
+- The window has one column for each context size that any model has, smallest first (`arrangeColumns`); a model without that size shows a dash there. More than three columns make the window wider.
 
 ### QML
 

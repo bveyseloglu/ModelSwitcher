@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 # The version is shown in the About dialog and in the properties of the exe.
-project(ModelSwitcher VERSION 0.1 LANGUAGES CXX RC)
+project(ModelSwitcher VERSION 1.0 LANGUAGES CXX RC)
 
 if(NOT MSVC)
     message(FATAL_ERROR "ModelSwitcher needs Windows and the Visual Studio C++ compiler (MSVC).")
@@ -39,6 +39,7 @@ set(qml_files
     qml/GlassDialog.qml
     qml/GlassPanel.qml
     qml/GlassToolTip.qml
+    qml/InfoIcon.qml
     qml/Main.qml
     qml/ModelList.qml
     qml/ModelRow.qml

@@ -53,15 +53,8 @@ GlassDialog {
         }
     }
 
-    Rectangle {
-        Layout.fillWidth: true
-        Layout.topMargin: 8
-        Layout.bottomMargin: 8
-        Layout.preferredHeight: 1
-        color: Theme.line
-    }
-
     GridLayout {
+        Layout.topMargin: 10
         columns: 2
         columnSpacing: 14
         rowSpacing: 6

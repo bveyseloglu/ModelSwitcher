@@ -53,11 +53,36 @@ Item {
         }
 
         Repeater {
-            model: root.modelData.configs
+            model: root.modelData.columns
 
-            ConfigButton {
+            // A dash if the model has no setup with this context size.
+            Loader {
+                id: cell
+
+                required property var modelData
+
                 Layout.preferredWidth: Theme.columnWidth
-                onEjectRequested: root.ejectRequested()
+                sourceComponent: modelData ? button : dash
+
+                Component {
+                    id: button
+
+                    ConfigButton {
+                        modelData: cell.modelData
+                        onEjectRequested: root.ejectRequested()
+                    }
+                }
+
+                Component {
+                    id: dash
+
+                    Label {
+                        text: "–"
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: 13
+                        color: Theme.dim
+                    }
+                }
             }
         }
     }

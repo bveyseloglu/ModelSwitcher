@@ -46,7 +46,7 @@ The setups are shortened here; [below](#example-llamacpp) is a complete one.
 | `size` | Size of the model files in GB (10^9 bytes), a number typed in by hand |
 | `engine` | Name of the engine, only shown |
 | `process` | File name of the program that holds the model in memory, such as `strata.exe`. The app waits until no program with this name is running before it loads a model. **If it is wrong, two models can end up in memory.** |
-| `configs` | The setups. Every model needs the same context sizes in the same order, because the column headings come from the first model. |
+| `configs` | The setups. The window has one column for each context size that any model has, smallest first. The models can have different sizes; where one doesn't have a size, it shows a dash. |
 
 ### Setup
 
@@ -55,7 +55,7 @@ The setups are shortened here; [below](#example-llamacpp) is a complete one.
 | `id` | Unique name without spaces, such as `qwen4-iq4xs-128k`. Also the name of its log files and the model ID in OpenCode. |
 | `label` | Full name, shown in the question before ejecting |
 | `speed` | Tokens per second shown until the app has measured it; `0` if unknown |
-| `context` | Context size in tokens: 131072 is 128K, 262144 is 256K. This is only for display; the engine gets it from its own arguments. |
+| `context` | Context size in tokens: 131072 is shown as 128K, 1048576 as 1M and 200000 as 200K. This is only for display; the engine gets it from its own arguments. |
 | `port` | Port of the server. Every setup needs its own. |
 | `health` | Path that answers without an error once the model is loaded: `/v1/models` for Strata, `/health` for llama.cpp |
 | `status` | Path with the writing speed: `/status` for Strata, `/slots` for llama.cpp |
