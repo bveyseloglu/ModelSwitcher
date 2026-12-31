@@ -12,7 +12,7 @@
 #include <QVariantMap>
 #include <functional>
 
-// Runs at most one model server at a time. The servers and their settings are listed in models.json.
+// Runs at most one model server at a time. The servers and their settings are listed in models.<computer name>.json or models.json.
 class ModelSwitcher : public QObject
 {
     Q_OBJECT

@@ -264,19 +264,23 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
     m_usageTimer.start(kUsageIntervalMs);
     updateUsage();
 
-    // The build copies models.json next to the program. The logs and model files stay in the
-    // project folder, which has the original; a copy of the program elsewhere uses its own folder.
+    // The build copies the model lists next to the program. The logs and model files stay in the
+    // project folder, which has the originals; a copy of the program elsewhere uses its own folder.
+    const QStringList listNames{QStringLiteral("models.json"), QStringLiteral("models.*.json")};
     const QDir appDir(QCoreApplication::applicationDirPath());
     m_root = appDir.absolutePath();
     for (QDir dir = appDir; dir.cdUp(); ) {
-        if (dir.exists(QStringLiteral("models.json"))) {
+        if (!dir.entryList(listNames, QDir::Files).isEmpty()) {
             m_root = dir.absolutePath();
             break;
         }
     }
     QDir(m_root).mkpath(QStringLiteral("logs"));
 
-    QFile file(appDir.filePath(QStringLiteral("models.json")));
+    // Each computer can have its own list, models.<computer name>.json. The others use models.json.
+    const QString ownList = appDir.filePath(QStringLiteral("models.%1.json").arg(qEnvironmentVariable("COMPUTERNAME")));
+    const QString sharedList = appDir.filePath(QStringLiteral("models.json"));
+    QFile file(!QFile::exists(ownList) && QFile::exists(sharedList) ? sharedList : ownList);
     QJsonParseError error{};
     QJsonArray list;
     if (file.open(QIODevice::ReadOnly))

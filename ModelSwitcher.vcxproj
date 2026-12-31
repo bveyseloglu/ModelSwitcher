@@ -73,14 +73,18 @@
     <None Include="qml\TitleBar.qml" />
     <None Include="qml\TitleButton.qml" />
     <None Include="models.json" />
+    <None Include="models.PDXII.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Import Project="$(QtMsBuild)\qt.targets" Condition="Exists('$(QtMsBuild)\qt.targets')" />
-  <!-- The program reads the copy of models.json next to it. The timestamp check in Visual Studio must not skip it. -->
+  <!-- The program reads the copies of the model lists next to it. The timestamp check in Visual Studio must not skip it. -->
   <PropertyGroup>
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
   <Target Name="CopyModelList" AfterTargets="Build">
-    <Copy SourceFiles="$(ProjectDir)models.json" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <ModelList Include="$(ProjectDir)models.json;$(ProjectDir)models.*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ModelList)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
 </Project>
