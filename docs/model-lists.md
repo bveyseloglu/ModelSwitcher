@@ -1,6 +1,6 @@
 # Model lists
 
-All models and their settings are in a JSON file. The app has no settings window. An AI can write the file for you: see the [setup guide](setup-guide.md).
+All models and their settings are in a JSON file. The app has no settings window. A frontier AI such as Claude can write and change the file for you: see the [setup guide](setup-guide.md).
 
 ## Which file is used
 

@@ -20,7 +20,9 @@ For AI agents that work on the source code of ModelSwitcher. To set up the app f
 | Setup dialog and its prompt | `qml/SetupDialog.qml`, `docs/setup-prompt.txt` |
 | Loading, ejecting, speed, usage | `src/modelswitcher.cpp` |
 | Start, window position, border color, single instance | `src/main.cpp` |
-| Layout of the window | `qml/Main.qml`, `qml/ModelRow.qml` |
+| Layout and height of the window | `qml/Main.qml` |
+| Rows of the list, scrolling | `qml/ModelList.qml`, `qml/ModelRow.qml` |
+| Context size columns and labels | `arrangeColumns` and `contextLabel` in `src/modelswitcher.cpp` |
 | Colors | `qml/Theme.qml`; some are repeated in `src/taskbardot.cpp` |
 | When the border lights up | `qml/BorderFlash.qml` |
 | About dialog | `qml/AboutDialog.qml` |
@@ -69,4 +71,5 @@ This makes `build\ModelSwitcher-<version>.zip` with the app, Qt, the Visual C++ 
 1. `logs\<id>.log`: output of the server. The status line shows its last line.
 2. `logs\<id>.engine.log`: output of Strata's engine.
 3. `logs\<id>.profile.json`: the Strata settings with the placeholders filled in. Wrong paths are easy to see here.
-4. The timeouts are at the top of `src/modelswitcher.cpp`: 30 seconds until the memory is free, 5 minutes to load.
+4. If the app can't load any model, check the list with the script in the [setup guide](setup-guide.md#5-check-it).
+5. The timeouts are at the top of `src/modelswitcher.cpp`: 30 seconds until the memory is free, 5 minutes to load.

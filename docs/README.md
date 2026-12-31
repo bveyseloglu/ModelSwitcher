@@ -2,7 +2,7 @@
 
 | Page | For | Contents |
 |---|---|---|
-| [Setup guide](setup-guide.md) | AI agents, or users without one | Setting up the app: writing the model list for this computer, connecting OpenCode, testing |
+| [Setup guide](setup-guide.md) | AI agents, or users without one | Setting up the app or changing its setup: writing the model list for this computer, connecting OpenCode, testing |
 | [User guide](user-guide.md) | Users | The window, loading and ejecting models, what to do when something fails |
 | [Model lists](model-lists.md) | Users and AI agents | The JSON files: every field, placeholders, examples, adding a model or a computer |
 | [OpenCode](opencode.md) | Users and AI agents | Connecting OpenCode to the models |

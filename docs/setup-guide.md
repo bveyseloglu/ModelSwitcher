@@ -1,6 +1,6 @@
 # Setup guide for AI agents
 
-For an AI agent that sets up ModelSwitcher on a user's computer: it writes the model list and connects OpenCode. The user normally starts this with the prompt from the **Copy Prompt** button ([setup-prompt.txt](setup-prompt.txt)).
+For an AI agent that sets up ModelSwitcher on a user's computer: it writes the model list and connects OpenCode. It is also the guide for later changes, such as adding a model. The user normally starts this with the prompt from the **Copy Prompt** button ([setup-prompt.txt](setup-prompt.txt)).
 
 People can follow it too: the steps are the same by hand.
 
@@ -28,7 +28,7 @@ The name of the list is `models.<computer name>.json`:
 "models.$env:COMPUTERNAME.json"
 ```
 
-If it exists already, the user has a setup. Add to it instead of starting over. The app reads `models.json` only if there is no list with the computer's name.
+If it exists already, the user has a setup. Add to it or change it instead of starting over, and make a copy of it first. The app reads `models.json` only if there is no list with the computer's name.
 
 ## 2. Look at the computer
 

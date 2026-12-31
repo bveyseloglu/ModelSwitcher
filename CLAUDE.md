@@ -55,7 +55,7 @@ These are the only source of model data; nothing about specific models belongs i
 
 - `Theme.qml` holds the colors as a singleton. `taskbardot.cpp` repeats some of them; keep the two in step.
 - `Glass.qml` is the base of the look, used by `GlassButton` (then `ConfigButton`) and `GlassPanel`.
-- The window is frameless and has a fixed size: its height follows the content through `onFullHeightChanged` in `Main.qml`, where the order of setting the limits matters.
+- The window is frameless and has a fixed size: its height follows the content through `onFullHeightChanged` in `Main.qml`, where the order of setting the limits matters. It shrinks two frames after the content, or the bottom row would be cut off.
 - `FrostedGlass.qml` is the background of the dialogs (`GlassDialog.qml`) and of the tooltips (`GlassToolTip.qml`; use it instead of `ToolTip`). It blurs the window behind it with `MultiEffect`, which exists only while the popup is visible, to save graphics memory. It is see-through, so use the `dialog...` colors of `Theme.qml` on it.
 - `BorderFlash.qml` keeps the window's border yellow while a model is loading or ejecting, flashes it once when the model is ready or failed, and lets it fade after ejecting. It draws nothing: the border belongs to Windows, and `styleFrame` in `main.cpp` copies its color from `frameColor` in `Main.qml` on every frame.
 - The version is in `project(...)` in `CMakeLists.txt`; CMake fills in `src/version.h.in` for `main.cpp` and `modelswitcher.rc`. The build date in the About dialog is the link time in the header of the exe.

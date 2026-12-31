@@ -6,7 +6,7 @@ A small Windows app for running local AI models with [OpenCode](https://opencode
 
 A good local model fills most of a graphics card, so only one fits at a time, and each needs its own long command to run well. ModelSwitcher keeps those commands in one file and makes sure that the old model is gone before the next one starts.
 
-- **One click** loads a model with the context size you choose, such as 128K or 256K tokens.
+- **One click** loads a model with the context size you choose, such as 64K, 128K or 1M tokens. Each model can have its own sizes.
 - **One model at a time:** it stops its previous model, unloads those of Ollama, and waits until the memory is free.
 - **Live speed:** a graph of the tokens per second, and the last speed of every model on its button.
 - **CPU, GPU and memory use** at a glance, with NVIDIA and AMD cards.
@@ -14,12 +14,19 @@ A good local model fills most of a graphics card, so only one fits at a time, an
 
 The current version is 1.0.
 
+## Easy to configure with AI
+
+You don't have to write the configuration yourself. ModelSwitcher is made to be set up by a frontier AI such as [Claude](https://claude.com/claude-code): everything is in one JSON file, and the app comes with a prompt and with documentation written for AI agents.
+
+Paste the prompt, and the AI looks at your hardware, engines and models and suggests context sizes and settings. Once you agree, it writes the model list and connects OpenCode. You can go back to it later to add a model, change a setting or find out why a model doesn't start.
+
 ## What you need
 
 - Windows 10 or 11, 64-bit
 - An engine that runs the models: [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) or Strata
 - At least one model for it, such as a `.gguf` file for llama.cpp
 - [OpenCode](https://opencode.ai), or another program that can use an OpenAI-compatible server
+- Recommended: an AI agent that can work with files, such as Claude Code, for the setup
 
 ModelSwitcher doesn't include or download engines and models.
 
@@ -27,14 +34,14 @@ ModelSwitcher doesn't include or download engines and models.
 
 1. **Get the app.** There is no download yet, so [build it](#build) first. The finished app is the folder `bin`.
 2. **Start `ModelSwitcher.exe`.** While it has no models, it shows how to set it up.
-3. **Let your AI set it up.** Open the application's folder in an AI agent that can work with files, such as Claude Code. If you built the app yourself, that is the project folder. Click **Copy Prompt** in the app and paste the prompt. The AI looks at your hardware and models, suggests settings, and writes the model list and the OpenCode configuration.
+3. **Let your AI set it up.** Open the application's folder in your AI agent. If you built the app yourself, that is the project folder. Click **Copy Prompt** in the app and paste the prompt. The AI looks at your hardware and models, suggests settings, and writes the model list and the OpenCode configuration.
 4. **Restart the app** (if you built it yourself, build it once more before that). Your models are in the window now.
 
 No AI at hand? Follow the [setup guide](docs/setup-guide.md) yourself, starting from the [example](docs/models.example.json).
 
 ## Use it
 
-1. Click a button next to a model. Each button is one context size; the number on it is the speed in tokens per second, or 0 if it isn't known yet.
+1. Click a button next to a model. Each button is one context size; the number on it is the speed in tokens per second, or 0 if it isn't known yet. A dash means that the model isn't set up for that size.
 2. Wait until the button is green.
 3. Select the same model and context size in OpenCode.
 4. Click **Eject** when you are done.

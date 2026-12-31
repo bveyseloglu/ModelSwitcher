@@ -4,14 +4,16 @@ ModelSwitcher starts one local AI model at a time, with settings made for your c
 
 ## Set it up
 
-Without a model list, the window says "No models available", and the app shows a dialog when it starts. Open the application's folder in an AI agent that can work with files, such as Claude Code, click **Copy Prompt**, and paste the prompt there. The AI looks at your computer, suggests settings, and writes the model list and the OpenCode configuration. Then restart the app. The dialog comes back at every start until there is a model.
+Without a model list, the window says "No models available", and the app shows a dialog when it starts. The easiest way is to let a frontier AI such as Claude do it. Open the application's folder in an AI agent that can work with files, such as Claude Code, click **Copy Prompt**, and paste the prompt there. The AI looks at your computer, suggests settings, and writes the model list and the OpenCode configuration. Then restart the app. The dialog comes back at every start until there is a model.
+
+You can ask the AI again later, for example to add a model or to change a context size. Restart the app after each change.
 
 To do it by hand, follow the [setup guide](setup-guide.md) yourself.
 
 ## First use
 
 1. Start `ModelSwitcher.exe`.
-2. Click a speed button next to a model. Each button is one context size (such as 128K or 256K tokens): how much text the model can take into account at once.
+2. Click a speed button next to a model. Each button is one context size (such as 64K, 128K or 1M tokens): how much text the model can take into account at once.
 3. Wait until the status line says that the model is ready and its button is green.
 4. Pick the same model and context size in OpenCode. If they aren't there yet, see [OpenCode](opencode.md).
 
@@ -50,6 +52,8 @@ The window's border is yellow for as long as a model is loading or ejecting, and
 
 ## When something goes wrong
 
+Your AI can help here too: open the application's folder in it and give it the message.
+
 | Message or problem | What to do |
 |---|---|
 | "Another model is still running: ..." | A model program that this app didn't start is still open. Close it, then try again. The app waits 30 seconds for it. |
@@ -58,6 +62,7 @@ The window's border is yellow for as long as a model is loading or ejecting, and
 | "... stopped. ..." | The server closed by itself. The message ends with the last line of its log; the rest is in `logs\<id>.log` and, for Strata, `logs\<id>.engine.log`. Often a model file is missing or there isn't enough memory. |
 | "... did not finish loading in 5 minutes." | Look in the same logs. |
 | "models... .json could not be read. ..." | The model list has a mistake. See [Check your changes](model-lists.md#check-your-changes). |
+| "... could not be written." | The app needs to write to the folder `logs` next to it. Move the app to a folder where you can create files. |
 | OpenCode reports a connection error | The model selected in OpenCode isn't the one that is loaded. Select the same model **and** context size in both. |
 | The wrong speed is remembered | Close the app and delete `logs\speeds.json`. All buttons go back to the speeds of the model list. |
 | The window should go back to the default place | Close the app and delete `logs\window-position.txt`. |
