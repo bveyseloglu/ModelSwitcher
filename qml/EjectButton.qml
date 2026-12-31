@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
 
 // Eject icon and text in the same color, on glass with a hint of that color.
 GlassButton {
@@ -21,36 +20,9 @@ GlassButton {
             anchors.centerIn: parent
             spacing: 7
 
-            Item {
+            EjectIcon {
                 anchors.verticalCenter: parent.verticalCenter
-                width: 10
-                height: 9
-
-                Shape {
-                    anchors.fill: parent
-                    preferredRendererType: Shape.CurveRenderer
-
-                    // The outline rounds the corners of the triangle.
-                    ShapePath {
-                        strokeWidth: 1
-                        strokeColor: button.contentColor
-                        fillColor: button.contentColor
-                        joinStyle: ShapePath.RoundJoin
-
-                        PathMove { x: 5; y: 0.5 }
-                        PathLine { x: 9.5; y: 5 }
-                        PathLine { x: 0.5; y: 5 }
-                        PathLine { x: 5; y: 0.5 }
-                    }
-                }
-
-                Rectangle {
-                    y: 7
-                    width: 10
-                    height: 2
-                    radius: 1
-                    color: button.contentColor
-                }
+                color: button.contentColor
             }
 
             Text {

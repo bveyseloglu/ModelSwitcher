@@ -265,29 +265,25 @@ ApplicationWindow {
                 }
 
                 // The whole text, if it doesn't fit.
-                ToolTip {
-                    id: statusTip
-
+                GlassToolTip {
                     visible: statusHover.hovered && status.truncated
                     delay: 300
-                    width: Math.min(implicitWidth, 370)
-                    contentItem: Text {
-                        text: status.text
-                        wrapMode: Text.Wrap
-                        font: statusTip.font
-                        color: statusTip.palette.toolTipText
-                    }
+                    text: status.text
                 }
             }
 
             EjectButton {
+                id: ejectButton
+
                 glass.base: Theme.window
                 enabled: Switcher.loaded
                 onClicked: window.requestEject()
 
-                ToolTip.visible: hovered && enabled
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Unload the model. Closing the window does the same.")
+                GlassToolTip {
+                    visible: ejectButton.hovered && ejectButton.enabled
+                    delay: 600
+                    text: qsTr("Unload the model. Closing the window does the same.")
+                }
             }
         }
     }

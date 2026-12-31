@@ -113,8 +113,10 @@ GlassPanel {
                 height: plot.height
                 color: Theme.dim
 
-                ToolTip.visible: visible
-                ToolTip.text: hover.sample ? qsTr("%1 tok/s, %2 s ago").arg(hover.sample.y.toFixed(1)).arg(Math.round(hover.sample.x)) : ""
+                GlassToolTip {
+                    visible: hover.sample !== null
+                    text: hover.sample ? qsTr("%1 tok/s, %2 s ago").arg(hover.sample.y.toFixed(1)).arg(Math.round(hover.sample.x)) : ""
+                }
             }
         }
 

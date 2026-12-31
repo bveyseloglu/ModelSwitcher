@@ -72,6 +72,9 @@
     <None Include="qml\EjectButton.qml" />
     <None Include="qml\EjectDialog.qml" />
     <None Include="qml\ExpandButton.qml" />
+    <None Include="qml\EjectIcon.qml" />
+    <None Include="qml\FrostedGlass.qml" />
+    <None Include="qml\GlassToolTip.qml" />
     <None Include="qml\Glass.qml" />
     <None Include="qml\GlassButton.qml" />
     <None Include="qml\GlassPanel.qml" />

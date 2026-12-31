@@ -13,6 +13,9 @@
         <file>qml/EjectButton.qml</file>
         <file>qml/EjectDialog.qml</file>
         <file>qml/ExpandButton.qml</file>
+        <file>qml/EjectIcon.qml</file>
+        <file>qml/FrostedGlass.qml</file>
+        <file>qml/GlassToolTip.qml</file>
         <file>qml/Glass.qml</file>
         <file>qml/GlassButton.qml</file>
         <file>qml/GlassPanel.qml</file>

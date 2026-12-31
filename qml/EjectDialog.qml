@@ -19,12 +19,21 @@ GlassDialog {
         }
     }
 
-    Label {
-        Layout.fillWidth: true
-        text: qsTr("Eject the model?")
-        font.pixelSize: 15
-        font.weight: Font.DemiBold
-        color: Theme.text
+    RowLayout {
+        spacing: 9
+
+        EjectIcon {
+            Layout.preferredWidth: 14
+            color: Theme.text
+        }
+
+        Label {
+            Layout.fillWidth: true
+            text: qsTr("Eject the model?")
+            font.pixelSize: 15
+            font.weight: Font.DemiBold
+            color: Theme.text
+        }
     }
 
     Label {

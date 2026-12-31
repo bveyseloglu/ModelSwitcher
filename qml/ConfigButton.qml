@@ -23,11 +23,13 @@ GlassButton {
 
     edge: lastUsed ? Theme.lastUsed : Theme.glassEdge
 
-    ToolTip.visible: hovered && enabled
-    ToolTip.delay: 600
-    ToolTip.text: active ? qsTr("Eject %1").arg(modelData.label)
-                : lastUsed ? qsTr("Load %1 (last used)").arg(modelData.label)
-                : qsTr("Load %1").arg(modelData.label)
+    GlassToolTip {
+        visible: button.hovered && button.enabled
+        delay: 600
+        text: button.active ? qsTr("Eject %1").arg(button.modelData.label)
+            : button.lastUsed ? qsTr("Load %1 (last used)").arg(button.modelData.label)
+            : qsTr("Load %1").arg(button.modelData.label)
+    }
 
     states: [
         State {
