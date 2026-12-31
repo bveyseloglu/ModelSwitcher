@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Model Switcher is a small Windows-only Qt 6 Quick app (C++20, MSVC, x64) that runs at most one local LLM server at a time for OpenCode. `README.md` describes the behavior the user sees; keep it in step with changes to that behavior.
+ModelSwitcher is a small Windows-only Qt 6 Quick app (C++20, MSVC, x64) that runs at most one local LLM server at a time for OpenCode. `README.md` describes the behavior the user sees; keep it and `docs/user-guide.md` in step with changes to that behavior. `docs/agent-guide.md` has rules and procedures for common tasks, `docs/model-lists.md` every field of the model lists.
 
 ## Build
 
@@ -54,4 +54,5 @@ These are the only source of model data; nothing about specific models belongs i
 - `Theme.qml` holds the colors as a singleton. `taskbardot.cpp` repeats some of them; keep the two in step.
 - `Glass.qml` is the base of the look, used by `GlassButton` (then `ConfigButton`) and `GlassPanel`.
 - The window is frameless and has a fixed size: its height follows the content through `onFullHeightChanged` in `Main.qml`, where the order of setting the limits matters.
-- The single-instance check in `main.cpp` finds the window by its title, "Model Switcher", so the title in `Main.qml` must match.
+- `BorderFlash.qml` flashes the window's border when the status changes. It draws nothing: the border belongs to Windows, and `styleFrame` in `main.cpp` copies its color from `frameColor` in `Main.qml` on every frame.
+- The single-instance check in `main.cpp` finds the window by its title, "ModelSwitcher", so the title in `Main.qml` must match.

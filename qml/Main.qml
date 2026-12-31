@@ -8,6 +8,8 @@ ApplicationWindow {
 
     readonly property bool busy: Switcher.state === Switcher.Loading || Switcher.state === Switcher.Ejecting
 
+    readonly property color frameColor: borderFlash.frameColor  // of the window's border; main.cpp reads it
+
     readonly property int fullHeight: titleBar.height + content.implicitHeight + content.anchors.margins
 
     // The model list shows one model until it is expanded.
@@ -53,8 +55,12 @@ ApplicationWindow {
     minimumWidth: 400
     maximumWidth: 400
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinimizeButtonHint
-    title: "Model Switcher"
+    title: "ModelSwitcher"
     color: Theme.window
+
+    BorderFlash {
+        id: borderFlash
+    }
 
     EjectDialog {
         id: ejectDialog
@@ -74,31 +80,6 @@ ApplicationWindow {
         anchors.topMargin: 0
         spacing: 8
 
-        RowLayout {
-            Layout.rightMargin: 8
-            Layout.leftMargin: 10
-            spacing: 6
-
-            Item {
-                Layout.fillWidth: true
-            }
-
-            Repeater {
-                model: Switcher.models[0]?.configs ?? []
-
-                Label {
-                    required property var modelData
-
-                    Layout.preferredWidth: Theme.columnWidth
-                    text: qsTr("%1K").arg(Math.round(modelData.context / 1024))
-                    horizontalAlignment: Text.AlignHCenter
-                    font.pixelSize: 11
-                    font.bold: true
-                    color: Theme.dim
-                }
-            }
-        }
-
         GlassPanel {
             Layout.fillWidth: true
             implicitHeight: rows.implicitHeight
@@ -108,6 +89,47 @@ ApplicationWindow {
                 id: rows
 
                 width: parent.width
+
+                // Heading: the context size of each column.
+                Item {
+                    width: parent.width
+                    height: 26
+                    visible: Switcher.models.length > 0
+
+                    RowLayout {
+                        anchors { fill: parent; leftMargin: 10; rightMargin: 8 }
+                        spacing: 6
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: qsTr("Model")
+                            font.pixelSize: 11
+                            font.bold: true
+                            color: Theme.dim
+                        }
+
+                        Repeater {
+                            model: Switcher.models[0]?.configs ?? []
+
+                            Label {
+                                required property var modelData
+
+                                Layout.preferredWidth: Theme.columnWidth
+                                text: qsTr("%1K").arg(Math.round(modelData.context / 1024))
+                                horizontalAlignment: Text.AlignHCenter
+                                font.pixelSize: 11
+                                font.bold: true
+                                color: Theme.dim
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 10; rightMargin: 10 }
+                        height: 1
+                        color: Theme.line
+                    }
+                }
 
                 Repeater {
                     model: Switcher.models

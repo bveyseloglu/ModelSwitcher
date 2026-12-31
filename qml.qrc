@@ -5,6 +5,7 @@
         <file>qml/SpeedGraph.qml</file>
         <file>qml/Theme.qml</file>
         <file>qml/qmldir</file>
+        <file>qml/BorderFlash.qml</file>
         <file>qml/ConfigButton.qml</file>
         <file>qml/EjectButton.qml</file>
         <file>qml/EjectDialog.qml</file>

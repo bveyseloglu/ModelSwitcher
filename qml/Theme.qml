@@ -3,6 +3,7 @@ import QtQuick
 
 QtObject {
     readonly property color window: "#16181d"
+    readonly property color windowEdge: "#3a404d"
     readonly property color panel: "#1e2128"
     readonly property color dialog: "#232833"
     readonly property color dimmer: "#99090b10"

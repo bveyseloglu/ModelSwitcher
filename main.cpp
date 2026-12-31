@@ -1,6 +1,7 @@
 #include "modelswitcher.h"
 #include "taskbardot.h"
 
+#include <QColor>
 #include <QFile>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -23,13 +24,22 @@
 constexpr bool kSpeedInDot = false;
 
 // The window draws its own title bar. Windows 11 still adds the rounded corners, the shadow and the thin border.
-static void styleFrame(QWindow *window)
+static void styleFrame(QQuickWindow *window)
 {
     const HWND handle = reinterpret_cast<HWND>(window->winId());
     const DWM_WINDOW_CORNER_PREFERENCE corners = DWMWCP_ROUND;
     DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof corners);
-    const COLORREF border = RGB(0x3a, 0x40, 0x4d);
-    DwmSetWindowAttribute(handle, DWMWA_BORDER_COLOR, &border, sizeof border);
+
+    // Main.qml sets the color of the border. It changes only while the window is animated, so once per frame is enough.
+    const auto colorBorder = [window, handle, last = QColor()]() mutable {
+        const QColor color = window->property("frameColor").value<QColor>();
+        if (color == last)
+            return;
+        last = color;
+        const COLORREF border = RGB(color.red(), color.green(), color.blue());
+        DwmSetWindowAttribute(handle, DWMWA_BORDER_COLOR, &border, sizeof border);
+    };
+    QObject::connect(window, &QQuickWindow::afterAnimating, window, colorBorder);
 }
 
 // Loading the graphics driver takes about half a second. Doing it in the background while the QML files load
@@ -95,7 +105,7 @@ int main(int argc, char *argv[])
     // One window only: a second start brings the first one to the front.
     CreateMutexW(nullptr, FALSE, L"Local\\ModelSwitcherApp");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
-        if (HWND window = FindWindowW(nullptr, L"Model Switcher")) {
+        if (HWND window = FindWindowW(nullptr, L"ModelSwitcher")) {
             ShowWindow(window, SW_RESTORE);
             SetForegroundWindow(window);
         }

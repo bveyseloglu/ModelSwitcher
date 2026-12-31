@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Eject icon and text, both in the same color.
+// Eject icon and text in the same color, on glass with a hint of that color.
 GlassButton {
     id: button
 
@@ -9,34 +9,47 @@ GlassButton {
 
     text: qsTr("Eject")
     textColor: Theme.error
+    font.weight: Font.DemiBold
+    edge: Qt.alpha(Theme.error, 0.4)
+
+    glass.implicitWidth: 76
+    glass.sheenStart: enabled ? Qt.alpha(Theme.error, lit ? 0.26 : 0.15) : "#12ffffff"
+    glass.sheenEnd: enabled ? Qt.alpha(Theme.error, lit ? 0.12 : 0.05) : "#06ffffff"
 
     contentItem: Item {
         Row {
             anchors.centerIn: parent
-            spacing: 6
+            spacing: 7
 
-            Shape {
+            Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 10
                 height: 9
-                preferredRendererType: Shape.CurveRenderer
 
-                ShapePath {
-                    strokeWidth: -1
-                    fillColor: button.contentColor
+                Shape {
+                    anchors.fill: parent
+                    preferredRendererType: Shape.CurveRenderer
 
-                    // Triangle
-                    PathMove { x: 5; y: 0 }
-                    PathLine { x: 10; y: 5 }
-                    PathLine { x: 0; y: 5 }
-                    PathLine { x: 5; y: 0 }
+                    // The outline rounds the corners of the triangle.
+                    ShapePath {
+                        strokeWidth: 1
+                        strokeColor: button.contentColor
+                        fillColor: button.contentColor
+                        joinStyle: ShapePath.RoundJoin
 
-                    // Bar
-                    PathMove { x: 0; y: 7 }
-                    PathLine { x: 10; y: 7 }
-                    PathLine { x: 10; y: 9 }
-                    PathLine { x: 0; y: 9 }
-                    PathLine { x: 0; y: 7 }
+                        PathMove { x: 5; y: 0.5 }
+                        PathLine { x: 9.5; y: 5 }
+                        PathLine { x: 0.5; y: 5 }
+                        PathLine { x: 5; y: 0.5 }
+                    }
+                }
+
+                Rectangle {
+                    y: 7
+                    width: 10
+                    height: 2
+                    radius: 1
+                    color: button.contentColor
                 }
             }
 

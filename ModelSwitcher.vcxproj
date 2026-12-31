@@ -64,6 +64,7 @@
     <None Include="qml\SpeedGraph.qml" />
     <None Include="qml\Theme.qml" />
     <None Include="qml\qmldir" />
+    <None Include="qml\BorderFlash.qml" />
     <None Include="qml\ConfigButton.qml" />
     <None Include="qml\EjectButton.qml" />
     <None Include="qml\EjectDialog.qml" />
