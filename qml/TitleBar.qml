@@ -51,7 +51,8 @@ Item {
         TitleButton {
             id: closeButton
 
-            hoverColor: Theme.error
+            hoverColor: "#c42b1c"
+            downColor: "#b3271a"
             Accessible.name: qsTr("Close")
             onClicked: root.window.close()
 
