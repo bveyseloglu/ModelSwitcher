@@ -82,13 +82,19 @@ GlassDialog {
         Value { text: dialog.computer }
     }
 
-    GlassButton {
-        id: closeButton
-
+    RowLayout {
         Layout.alignment: Qt.AlignRight
         Layout.topMargin: 10
-        text: qsTr("Close")
-        glass.base: Theme.dialogButton
-        onClicked: dialog.close()
+        spacing: 8
+
+        GitHubButton {}
+
+        GlassButton {
+            id: closeButton
+
+            text: qsTr("Close")
+            glass.base: Theme.dialogButton
+            onClicked: dialog.close()
+        }
     }
 }

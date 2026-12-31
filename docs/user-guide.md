@@ -19,7 +19,7 @@ Keep the window open (minimized is fine) while you use the model. **Closing it e
 - **CPU, GPU, Memory:** what all programs on the computer use together. A dash means that there is no reading.
 - **Status line:** what the app is doing, or why something failed. Point at it to read a text that doesn't fit.
 - **Eject:** removes the model from memory. If the model is running, the app asks first. The green button of the running model does the same.
-- **Info button** (the i in the title bar): shows the version, the build date and the model list in use (**Config**, relative to the folder of the program), and the processor, graphics card and graphics memory of the **PC**.
+- **Info button** (the i in the title bar): shows the version, the build date and the model list in use (**Config**, relative to the folder of the program), and the processor, graphics card and graphics memory of the **PC**. **GitHub** opens the project's page in the browser.
 
 The window opens where you last left it.
 

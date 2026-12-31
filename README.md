@@ -13,7 +13,7 @@ More in [docs](docs/README.md): a user guide, all settings of the model lists, c
 - **CPU, GPU, Memory:** how much of the processor, the graphics card (NVIDIA or AMD) and the RAM is in use by all programs. These and the graph are updated every second.
 - The window opens where you last left it. If that place is no longer on a screen, it opens in the default place.
 - **Border:** yellow while a model is loading or ejecting. Then it flashes for a second: green when the model is ready, red when it failed. After ejecting, it just fades.
-- **Info button** in the title bar: shows the version, the build date, the model list in use (as a path relative to the program), and the processor, graphics card and graphics memory of the PC.
+- **Info button** in the title bar: shows the version, the build date, the model list in use (as a path relative to the program), and the processor, graphics card and graphics memory of the PC. Its **GitHub** button opens the project's page in the browser.
 - **Taskbar dot:** green while a model is running, yellow while one is loading, red otherwise. It can also show the average write speed of the last 3 minutes; that is off, set `kSpeedInDot` in `main.cpp` to turn it on.
 - A loaded model stays loaded until you eject it. Idle unloading is set to off.
 - In OpenCode, pick the same model under the ModelSwitcher provider. Each setup has its own port, so picking one that isn't loaded gives a connection error instead of an answer from the wrong model.
