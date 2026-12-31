@@ -48,10 +48,24 @@ ApplicationWindow {
             maximumHeight = fullHeight
             height = fullHeight
             minimumHeight = fullHeight
-        } else {
-            minimumHeight = fullHeight
-            height = fullHeight
-            maximumHeight = fullHeight
+        }
+    }
+
+    // Shrinks two frames later than the content: Windows resizes the window before the new picture is on the screen,
+    // which would cut off the bottom row.
+    FrameAnimation {
+        property var heights: []
+
+        running: window.fullHeight < window.height
+        onRunningChanged: heights = []
+        onTriggered: {
+            heights.push(window.fullHeight)
+            if (heights.length <= 2)
+                return
+            const height = Math.max(heights.shift(), window.fullHeight)     // the content may be growing again
+            window.minimumHeight = height
+            window.height = height
+            window.maximumHeight = height
         }
     }
 
@@ -95,7 +109,8 @@ ApplicationWindow {
     ColumnLayout {
         id: content
 
-        anchors { left: parent.left; right: parent.right; top: titleBar.bottom; bottom: parent.bottom }
+        // Not to the bottom: while the window is resized, the layout would spread the difference between the panels.
+        anchors { left: parent.left; right: parent.right; top: titleBar.bottom }
         anchors.margins: 12
         anchors.topMargin: 0
         spacing: 8
