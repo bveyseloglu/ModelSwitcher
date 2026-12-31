@@ -7,7 +7,7 @@ Starts one tuned local model at a time for OpenCode. Run `bin\ModelSwitcher.exe`
 More in [docs](docs/README.md): a user guide, all settings of the model lists, connecting OpenCode, and a guide for AI agents.
 
 - **128K / 256K buttons** load that model. While a model is loaded, the other buttons are off, and its own button ejects it, just like **Eject**. The one you used last has a silver outline while no model is loaded.
-- The list shows only the model you used last. **Expand all** shows the others; loading a model closes the list again.
+- The list shows only the model you used last. **Expand all** shows the others, five at a time: scroll with the mouse wheel to see more. Loading a model closes the list again.
 - **Eject** frees the memory. If a model is running, it asks first. Closing the window also ejects the model, without asking. It is off when no model is loaded.
 - **Graph:** the write speed over the last 3, 5, 10 or 30 minutes (pick one under the graph), the speed right now, and the average over the time spent writing in that time. It drops to 0 while the model reads a prompt or waits.
 - **CPU, GPU, Memory:** how much of the processor, the graphics card (NVIDIA or AMD) and the RAM is in use by all programs. These and the graph are updated every second.
@@ -20,7 +20,7 @@ More in [docs](docs/README.md): a user guide, all settings of the model lists, c
 
 Loading a model also stops a server started by the old `start-...cmd` files (port 11436) and unloads Ollama's models. Ollama itself keeps running.
 
-The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from `models.json`, or a dash if that is 0. Those speeds are measured: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens. For Swift-Qwen4 it is the 256K benchmark with normal sampling (128K was not measured), and for Mistral 5 Nano Ultra the speed in an OpenCode coding task.
+The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from `models.json`: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens. For Swift-Qwen4 it is the 256K benchmark with normal sampling (128K was not measured), and for Mistral 5 Nano Ultra the speed in an OpenCode coding task.
 
 The size under each model name is that of its model files in GB (10^9 bytes), including the lookup table for Qwen4. It is the `size` in `models.json`, typed in by hand. The small helper files (draft model, tokenizer, expert pack) are not counted.
 

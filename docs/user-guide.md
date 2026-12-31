@@ -13,8 +13,8 @@ Keep the window open (minimized is fine) while you use the model. **Closing it e
 
 ## The window
 
-- **Model list:** shows the model you used last. **Expand all** shows the others.
-- **Speed buttons:** the number is the average writing speed in tokens per second in that setup's last session. Before the first session it is a measured or estimated value from the model list, or a dash if there is none. A silver outline marks the setup you used last.
+- **Model list:** shows the model you used last. **Expand all** shows the others. With more than five models, scroll the list with the mouse wheel or the bar on its right edge, which appears while you scroll or point at it.
+- **Speed buttons:** the number is the average writing speed in tokens per second in that setup's last session. Before the first session it is a measured or estimated value from the model list; 0 means that it is not known yet. A silver outline marks the setup you used last.
 - **Graph:** the writing speed over the last 3, 5, 10 or 30 minutes. It is 0 while the model reads your prompt or waits.
 - **CPU, GPU, Memory:** what all programs on the computer use together. A dash means that there is no reading.
 - **Status line:** what the app is doing, or why something failed. Point at it to read a text that doesn't fit.

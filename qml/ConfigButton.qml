@@ -11,18 +11,16 @@ GlassButton {
     readonly property bool ready: active && Switcher.state === Switcher.Ready
     readonly property bool lastUsed: enabled && !active && Switcher.lastUsedId === modelData.id  // shown while no model is loaded
 
-    readonly property real speed: Switcher.recordedSpeeds[modelData.id] ?? modelData.speed ?? 0     // 0: not known yet
 
     signal ejectRequested()
 
-    text: speed > 0 ? Math.round(speed) : "–"
+    text: Math.round(Switcher.recordedSpeeds[modelData.id] ?? modelData.speed)
     font.pixelSize: 13
     font.weight: Font.DemiBold
     enabled: active || Switcher.state === Switcher.Idle || Switcher.state === Switcher.Failed
     onClicked: active ? ejectRequested() : Switcher.activate(modelData.id)
     onDoubleClicked: {}     // drops the second click, which would eject the model again
-    Accessible.name: speed > 0 ? qsTr("%1, %2 tokens per second").arg(modelData.label).arg(text)
-                               : qsTr("%1, speed not known yet").arg(modelData.label)
+    Accessible.name: qsTr("%1, %2 tokens per second").arg(modelData.label).arg(text)
 
     edge: lastUsed ? Theme.lastUsed : Theme.glassEdge
 

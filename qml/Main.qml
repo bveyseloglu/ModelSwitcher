@@ -140,15 +140,12 @@ ApplicationWindow {
                     }
                 }
 
-                Repeater {
-                    model: Switcher.models
-
-                    ModelRow {
-                        width: rows.width
-                        open: index === window.currentModel ? 1 : window.expansion
-                        lineOpacity: window.expansion
-                        onEjectRequested: window.requestEject()
-                    }
+                ModelList {
+                    width: parent.width
+                    currentModel: window.currentModel
+                    expanded: window.expanded
+                    expansion: window.expansion
+                    onEjectRequested: window.requestEject()
                 }
 
                 Rectangle {

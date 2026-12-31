@@ -30,4 +30,5 @@ QtObject {
     readonly property color lastUsed: "#a9b1bf"
     readonly property color error: "#ff7b72"
     readonly property int columnWidth: 60
+    readonly property int rowHeight: 46             // of a model in the list
 }

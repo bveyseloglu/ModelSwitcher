@@ -12,7 +12,7 @@ Item {
 
     signal ejectRequested()
 
-    implicitHeight: 46 * open
+    implicitHeight: Theme.rowHeight * open
     visible: open > 0
     opacity: open
     clip: open < 1
@@ -27,7 +27,7 @@ Item {
 
     RowLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 10; rightMargin: 8 }
-        height: 46
+        height: Theme.rowHeight
         spacing: 6
 
         ColumnLayout {

@@ -57,7 +57,7 @@ Work in a copy, so that the user's logs, speeds and window position stay untouch
 1. Copy `bin` to a temporary folder outside the project. Without a model list in a parent folder, the copy keeps its `logs` in its own folder.
 2. Delete its `models*.json` and write a `models.json` whose `program` is a small HTTP server, for example in Python. It has to answer `health` with status 200 and `status` with `{"tokens_per_s": 42}`. Let it wait a few seconds first to see the loading state, or exit to see a failure. Give `process` a name that no program has.
 3. Start the copy. Only one instance can run, so the user's app must be closed (rule 2).
-4. The buttons can be found and clicked through Windows UI Automation. Setup buttons are named `<label>, <speed> tokens per second`, or `<label>, speed not known yet`.
+4. The buttons can be found and clicked through Windows UI Automation. Setup buttons are named `<label>, <speed> tokens per second`.
 5. Close the copy and delete the folder.
 
 Loading in the copy still unloads Ollama's models (rule 3).
