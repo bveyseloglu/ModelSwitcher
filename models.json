@@ -444,11 +444,7 @@
         ],
         "env": {
           "PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama;${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1;${PATH}",
-          "GGML_BACKEND_PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1/ggml-hip.dll",
-          "LLAMA_ARG_FIT_TARGET": "",
-          "LLAMA_ARG_MMPROJ_OFFLOAD": "",
-          "LLAMA_ARG_CACHE_RAM": "",
-          "LLAMA_ARG_CTX_CHECKPOINTS": ""
+          "GGML_BACKEND_PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1/ggml-hip.dll"
         }
       },
       {
@@ -517,11 +513,130 @@
         ],
         "env": {
           "PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama;${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1;${PATH}",
-          "GGML_BACKEND_PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1/ggml-hip.dll",
-          "LLAMA_ARG_FIT_TARGET": "",
-          "LLAMA_ARG_MMPROJ_OFFLOAD": "",
-          "LLAMA_ARG_CACHE_RAM": "",
-          "LLAMA_ARG_CTX_CHECKPOINTS": ""
+          "GGML_BACKEND_PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1/ggml-hip.dll"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Gemma 4 Coding",
+    "variant": "12B Q4_K_M",
+    "size": 7.4,
+    "engine": "llama.cpp",
+    "process": "llama-server.exe",
+    "configs": [
+      {
+        "id": "gemma4-coding-128k",
+        "label": "Gemma 4 Coding 12B Q4_K_M 128K",
+        "speed": 0.0,
+        "context": 131072,
+        "port": 11447,
+        "health": "/health",
+        "status": "/slots",
+        "program": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/llama-server.exe",
+        "args": [
+          "--model",
+          "${USERPROFILE}/.ollama/models/blobs/sha256-1fe90b72e105d7bc71650aa59883edece3e84751af489075217a7ae717b1fe8d",
+          "--alias",
+          "gemma4-coding-128k",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "11447",
+          "--offline",
+          "--no-webui",
+          "--jinja",
+          "-c",
+          "131072",
+          "-np",
+          "1",
+          "-b",
+          "512",
+          "-ub",
+          "512",
+          "--flash-attn",
+          "auto",
+          "-ngl",
+          "99",
+          "--fit",
+          "off",
+          "--load-mode",
+          "none",
+          "--cache-ram",
+          "2048",
+          "--ctx-checkpoints",
+          "8",
+          "--temp",
+          "1",
+          "--top-k",
+          "64",
+          "--top-p",
+          "0.95",
+          "--min-p",
+          "0",
+          "--sleep-idle-seconds",
+          "-1"
+        ],
+        "env": {
+          "PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama;${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1;${PATH}",
+          "GGML_BACKEND_PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1/ggml-hip.dll"
+        }
+      },
+      {
+        "id": "gemma4-coding-256k",
+        "label": "Gemma 4 Coding 12B Q4_K_M 256K",
+        "speed": 0.0,
+        "context": 262144,
+        "port": 11448,
+        "health": "/health",
+        "status": "/slots",
+        "program": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/llama-server.exe",
+        "args": [
+          "--model",
+          "${USERPROFILE}/.ollama/models/blobs/sha256-1fe90b72e105d7bc71650aa59883edece3e84751af489075217a7ae717b1fe8d",
+          "--alias",
+          "gemma4-coding-256k",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "11448",
+          "--offline",
+          "--no-webui",
+          "--jinja",
+          "-c",
+          "262144",
+          "-np",
+          "1",
+          "-b",
+          "512",
+          "-ub",
+          "512",
+          "--flash-attn",
+          "auto",
+          "-ngl",
+          "99",
+          "--fit",
+          "off",
+          "--load-mode",
+          "none",
+          "--cache-ram",
+          "2048",
+          "--ctx-checkpoints",
+          "8",
+          "--temp",
+          "1",
+          "--top-k",
+          "64",
+          "--top-p",
+          "0.95",
+          "--min-p",
+          "0",
+          "--sleep-idle-seconds",
+          "-1"
+        ],
+        "env": {
+          "PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama;${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1;${PATH}",
+          "GGML_BACKEND_PATH": "${LOCALAPPDATA}/Programs/Ollama/lib/ollama/rocm_v7_1/ggml-hip.dll"
         }
       }
     ]
