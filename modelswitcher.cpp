@@ -358,7 +358,7 @@ void ModelSwitcher::freeMemory()
     m_timer.stop();
     stopSpeed();
     m_activeId.clear();
-    set(Ejecting, tr("Ejecting..."));
+    set(Ejecting, m_nextId.isEmpty() ? tr("Ejecting...") : tr("Preparing..."));
     if (m_process) {
         m_process->disconnect(this);
         connect(m_process, &QProcess::finished, m_process, &QObject::deleteLater);
