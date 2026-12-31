@@ -38,7 +38,7 @@ Item {
 
             Label {
                 Layout.fillWidth: true
-                text: qsTr("%1 · %2").arg(root.modelData.variant).arg(root.modelData.engine)
+                text: qsTr("%1 · %2 · %3 GB").arg(root.modelData.variant).arg(root.modelData.engine).arg(root.modelData.size.toFixed(1))
                 elide: Text.ElideRight
                 font.pixelSize: 11
                 color: Theme.dim

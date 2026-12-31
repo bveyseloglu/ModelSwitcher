@@ -2,6 +2,7 @@
   {
     "name": "Qwen4 35B",
     "variant": "UD-IQ4_XS",
+    "size": 31.4,
     "engine": "Strata",
     "process": "strata.exe",
     "configs": [
@@ -180,6 +181,7 @@
   {
     "name": "Qwen4 35B",
     "variant": "Q4_K_M",
+    "size": 36.1,
     "engine": "Strata",
     "process": "strata.exe",
     "configs": [
@@ -358,6 +360,7 @@
   {
     "name": "Swift-Qwen4 35B",
     "variant": "IQ3_XXS (3-bit)",
+    "size": 26.6,
     "engine": "Strata",
     "process": "strata.exe",
     "configs": [
@@ -536,6 +539,7 @@
   {
     "name": "Mistral 5 Nano",
     "variant": "IQ3_S (3-bit)",
+    "size": 40.0,
     "engine": "Strata",
     "process": "strata-nemochonk.exe",
     "configs": [
@@ -682,6 +686,7 @@
   {
     "name": "Mistral 5 Nano",
     "variant": "Ultra (4-bit)",
+    "size": 50.7,
     "engine": "Strata",
     "process": "strata-nemochonk.exe",
     "configs": [
