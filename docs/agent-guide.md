@@ -4,7 +4,7 @@ For AI agents that change the settings or the code of ModelSwitcher. Read [CLAUD
 
 ## Rules
 
-1. **Check the computer before editing a model list.** Run `$env:COMPUTERNAME`. `models.<that name>.json` is its list; without one it is `models.json`. The other lists belong to other computers: don't edit, merge or "clean up" those.
+1. **Check the computer before editing a model list.** Run `$env:COMPUTERNAME`. `models.<that name>.json` is its list; without one, make it from `models.json`, which is only an example: don't put real models in that. Git ignores the computers' own lists, so there is no old version to go back to: make a copy before a larger change, and never delete one or add one to Git.
 2. **Ask before closing the app.** Closing it ejects the loaded model and cuts off a reply that is being written. Release can't be linked while `bin\ModelSwitcher.exe` runs.
 3. **Ask before loading a model to test something.** It takes most of the memory, ejects the running model and unloads Ollama's models.
 4. **Edit the originals** in the project folder, not the copies in `bin` or `build`.

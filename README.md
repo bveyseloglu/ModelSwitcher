@@ -20,24 +20,23 @@ More in [docs](docs/README.md): a user guide, all settings of the model lists, c
 
 Loading a model also stops a server started by the old `start-...cmd` files (port 11436) and unloads Ollama's models. Ollama itself keeps running.
 
-The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from `models.json`: the average of three 512-token replies with the model's normal sampling and a prompt of about 1,000 tokens. For Swift-Qwen4 it is the 256K benchmark with normal sampling (128K was not measured), and for Mistral 5 Nano Ultra the speed in an OpenCode coding task.
+The speed on each button is the average write speed of that setup's last session, from loading the model to ejecting it. Only the time spent writing counts, and a session needs at least about 3 seconds of it. Until there is one, it is the `speed` from the model list.
 
-The size under each model name is that of its model files in GB (10^9 bytes), including the lookup table for Qwen4. It is the `size` in `models.json`, typed in by hand. The small helper files (draft model, tokenizer, expert pack) are not counted.
+The size under each model name is that of its model files in GB (10^9 bytes). It is the `size` in the model list, typed in by hand.
 
 ## Model lists
 
-Each computer can have its own model list, because the models, folders and graphics settings differ. When it starts, the app looks for `models.<computer name>.json` and uses `models.json` if there is none. `models.PDXII.json` is for the PC with the AMD card, `models.json` for the one with the NVIDIA card.
+Each computer has its own model list, because the models, folders and graphics settings differ. When it starts, the app looks for `models.<computer name>.json` and uses `models.json` if there is none. `models.json` is only an example: its model doesn't exist, so its buttons can't load anything.
 
-To add a computer, copy one of the lists, put the computer's name in the file name (`echo %COMPUTERNAME%` in a command prompt shows it), change the settings and build. Where this page says `models.json`, it means the list that the computer uses.
+To make your own list, copy `models.json`, put the computer's name in the file name (`echo %COMPUTERNAME%` in a command prompt shows it), change the settings and build. Git ignores these lists, so back them up yourself. [Model lists](docs/model-lists.md) explains every field.
 
 ## Files
 
 | Path | Contents |
 |---|---|
-| `models.json` | Everything about the models: names, sizes, speeds, ports, server commands, Strata's settings (`profile`) and the engine's program name (`process`). Each build copies it to `bin`. |
-| `models.<computer name>.json` | The same for one computer, used there instead of `models.json`. |
+| `models.<computer name>.json` | Your model list, not in Git. Everything about the models: names, sizes, speeds, ports, server commands, Strata's settings (`profile`) and the engine's program name (`process`). Each build copies it to `bin`. |
+| `models.json` | The example, used if the computer has no list of its own. |
 | `bin\models*.json` | The copies the app reads when it starts. A change here works after a restart, but the next build replaces them, so make lasting changes in the originals. |
-| `models\qwen4-q4` | Only on the PC with the NVIDIA card: extra files Strata needs for `qwen4:latest`. The large files are hard links, so they take no extra space. |
 | `logs` | Output of each model server, the last speed of each setup (`speeds.json`; delete it to go back to the original speeds), the last used setup (`last-used.txt`) and the position of the window (`window-position.txt`) |
 
 If a port or a model ID changes, change it in `%USERPROFILE%\.config\opencode\opencode.json` too.

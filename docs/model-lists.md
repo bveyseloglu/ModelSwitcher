@@ -5,9 +5,9 @@ All models and their settings are in JSON files in the project folder. The app h
 ## Which file is used
 
 1. `models.<computer name>.json`, if there is one for this computer
-2. otherwise `models.json`
+2. otherwise `models.json`, which is only an example
 
-To see the computer's name, run `echo %COMPUTERNAME%` in a command prompt. At the moment `models.PDXII.json` is for the PC with the AMD card and `models.json` for the one with the NVIDIA card. Don't copy settings between them: paths, engines and graphics settings differ.
+To see the computer's name, run `echo %COMPUTERNAME%` in a command prompt. Git ignores the lists with a computer's name, so they stay on that computer: back them up yourself. Don't copy settings between computers without checking them: paths, engines and graphics settings differ.
 
 The app reads the **copies next to the program** when it starts. After changing a file in the project folder, build the project (it copies the lists) and restart the app. For a quick try you can edit the copy in `bin`, but the next build overwrites it.
 
@@ -73,7 +73,7 @@ Write paths with `/`. A `\` in JSON has to be doubled (`\\`).
 
 ## Example: llama.cpp
 
-A complete setup. Replace the paths, and set the performance options for your graphics card.
+A complete setup, the first one in `models.json`. Replace the paths, and set the performance options for your graphics card.
 
 ```json
 {
@@ -132,7 +132,7 @@ Delete its entry from the list and its setups from `opencode.json`. The model fi
 
 ### Add a computer
 
-1. Copy the list that is closest and name the copy `models.<computer name>.json`.
+1. Copy `models.json`, or the list of a similar computer, and name the copy `models.<computer name>.json`.
 2. Change the paths and graphics settings for that computer.
 3. Build there and restart the app.
 
@@ -141,7 +141,7 @@ Delete its entry from the list and its setups from `opencode.json`. The model fi
 In PowerShell, in the project folder. It prints every setup, or an error if the JSON has a mistake:
 
 ```powershell
-(Get-Content models.PDXII.json -Raw -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_.configs } | Format-Table id, context, port
+(Get-Content "models.$env:COMPUTERNAME.json" -Raw -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_.configs } | Format-Table id, context, port
 ```
 
 Then load the setup once in the app. If it fails, see the [user guide](user-guide.md#when-something-goes-wrong).

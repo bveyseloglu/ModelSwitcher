@@ -83,7 +83,6 @@
     <None Include="qml\TitleBar.qml" />
     <None Include="qml\TitleButton.qml" />
     <None Include="models.json" />
-    <None Include="models.PDXII.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Import Project="$(QtMsBuild)\qt.targets" Condition="Exists('$(QtMsBuild)\qt.targets')" />

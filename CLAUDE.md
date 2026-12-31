@@ -41,7 +41,7 @@ Each second `updateSpeed` polls the setup's `status` path. `readSpeed` tells the
 
 These are the only source of model data; nothing about specific models belongs in the code.
 
-- The app uses `models.%COMPUTERNAME%.json` if there is one, otherwise `models.json`. The lists are for different computers with different models, paths and graphics cards, so don't merge them or copy settings from one to another. Check which computer you are on before editing one.
+- The app uses `models.%COMPUTERNAME%.json` if there is one, otherwise `models.json`, which is only an example for new users. Real models go in the computer's own list. Git ignores those lists (the repository is public), so Git can't restore them: don't delete them, for example with `git clean -x`, and don't add them.
 - The app reads the copies next to the program, so an edit to an original in the project root needs a build and a restart.
 - `m_root`, the base of `logs\` and `${APP}`, is the nearest parent folder with a model list, so Release and Debug builds share the project's `logs\`.
 - `${NAME}` is replaced by an environment variable and `${APP}` by `m_root`. `${PROFILE}` (in `args` only) is the path of the file written from `profile` to `logs\<id>.profile.json`. Inside `profile`, don't use `${PATH}`: it keeps its backslashes, which breaks the JSON.
