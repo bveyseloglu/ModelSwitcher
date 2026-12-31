@@ -98,8 +98,8 @@ int readCpuPercent()
     return qBound(0, qRound(100.0 - 100.0 * double(idleSpan) / double(total - previousTotal)), 100);
 }
 
-// The first NVIDIA card, read through NVML, which is installed with the NVIDIA driver.
-int readGpuPercent()
+// The first NVIDIA card (NVML) or AMD Radeon card (ADL), read through the installed graphics driver.
+int readNvidiaGpuPercent()
 {
     struct Utilization { unsigned int gpu, memory; };
     using Init = int (*)();
@@ -120,6 +120,129 @@ int readGpuPercent()
     }();
     Utilization utilization{};
     return device && getUtilization(device, &utilization) == 0 ? int(utilization.gpu) : -1;
+}
+
+void *__stdcall adlAlloc(int size)
+{
+    return size > 0 ? std::malloc(std::size_t(size)) : nullptr;
+}
+
+int readAmdGpuPercent()
+{
+    constexpr int kAdlMaxPath = 256;
+    constexpr int kAdlPmLogMaxSensors = 256;
+    constexpr int kAdlPmLogActivityGfx = 19;    // ADL_PMLOG_INFO_ACTIVITY_GFX
+
+    struct AdapterInfo
+    {
+        int size;
+        int adapterIndex;
+        char udid[kAdlMaxPath];
+        int busNumber;
+        int deviceNumber;
+        int functionNumber;
+        int vendorId;
+        char adapterName[kAdlMaxPath];
+        char displayName[kAdlMaxPath];
+        int present;
+        int exist;
+        char driverPath[kAdlMaxPath];
+        char driverPathExt[kAdlMaxPath];
+        char pnpString[kAdlMaxPath];
+        int osDisplayIndex;
+    };
+    struct PmActivity
+    {
+        int size;
+        int engineClock;
+        int memoryClock;
+        int vddc;
+        int activityPercent;
+        int currentPerformanceLevel;
+        int currentBusSpeed;
+        int currentBusLanes;
+        int maximumBusLanes;
+        int reserved;
+    };
+    struct SingleSensorData { int supported; int value; };
+    struct PmLogDataOutput { int size; SingleSensorData sensors[kAdlPmLogMaxSensors]; };
+
+    using AllocCallback = void *(__stdcall *)(int);
+    using ControlCreate = int (*)(AllocCallback, int, void **);
+    using NumberOfAdaptersGet = int (*)(void *, int *);
+    using AdapterInfoGet = int (*)(void *, AdapterInfo *, int);
+    using AdapterActiveGet = int (*)(void *, int, int *);
+    using QueryPmLogDataGet = int (*)(void *, int, PmLogDataOutput *);
+    using CurrentActivityGet = int (*)(void *, int, PmActivity *);
+
+    struct AdlState
+    {
+        void *context = nullptr;
+        int adapter = -1;
+        QueryPmLogDataGet queryPmLog = nullptr;
+        CurrentActivityGet queryActivity = nullptr;
+    };
+
+    static const AdlState state = []() -> AdlState {
+        const HMODULE adl = LoadLibraryExW(L"atiadlxx.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+        if (!adl)
+            return {};
+        const auto create = reinterpret_cast<ControlCreate>(GetProcAddress(adl, "ADL2_Main_Control_Create"));
+        const auto getCount = reinterpret_cast<NumberOfAdaptersGet>(GetProcAddress(adl, "ADL2_Adapter_NumberOfAdapters_Get"));
+        const auto getInfos = reinterpret_cast<AdapterInfoGet>(GetProcAddress(adl, "ADL2_Adapter_AdapterInfo_Get"));
+        const auto getActive = reinterpret_cast<AdapterActiveGet>(GetProcAddress(adl, "ADL2_Adapter_Active_Get"));
+        const auto queryPmLog = reinterpret_cast<QueryPmLogDataGet>(GetProcAddress(adl, "ADL2_New_QueryPMLogData_Get"));
+        const auto queryActivity = reinterpret_cast<CurrentActivityGet>(GetProcAddress(adl, "ADL2_Overdrive5_CurrentActivity_Get"));
+        if (!create || !getCount || !getInfos || (!queryPmLog && !queryActivity))
+            return {};
+
+        void *context = nullptr;
+        int count = 0;
+        if (create(adlAlloc, 1, &context) != 0 || !context || getCount(context, &count) != 0 || count <= 0)
+            return {};
+
+        QList<AdapterInfo> infos(count);
+        for (AdapterInfo &info : infos)
+            info.size = sizeof(AdapterInfo);
+        if (getInfos(context, infos.data(), int(count * sizeof(AdapterInfo))) != 0)
+            return {};
+
+        int fallback = -1;
+        for (const AdapterInfo &info : std::as_const(infos)) {
+            if (!info.present || !info.exist)
+                continue;
+            if (fallback < 0)
+                fallback = info.adapterIndex;
+            int active = 0;
+            if (getActive && getActive(context, info.adapterIndex, &active) == 0 && active)
+                return {context, info.adapterIndex, queryPmLog, queryActivity};
+        }
+        return fallback >= 0 ? AdlState{context, fallback, queryPmLog, queryActivity} : AdlState{};
+    }();
+
+    if (!state.context || state.adapter < 0)
+        return -1;
+    if (state.queryPmLog) {
+        PmLogDataOutput data{};
+        data.size = sizeof(data);
+        if (state.queryPmLog(state.context, state.adapter, &data) == 0
+            && data.sensors[kAdlPmLogActivityGfx].supported) {
+            return qBound(0, data.sensors[kAdlPmLogActivityGfx].value, 100);
+        }
+    }
+    if (state.queryActivity) {
+        PmActivity activity{};
+        activity.size = sizeof(activity);
+        if (state.queryActivity(state.context, state.adapter, &activity) == 0)
+            return qBound(0, activity.activityPercent, 100);
+    }
+    return -1;
+}
+
+int readGpuPercent()
+{
+    const int nvidia = readNvidiaGpuPercent();
+    return nvidia >= 0 ? nvidia : readAmdGpuPercent();
 }
 
 int readMemoryPercent()
