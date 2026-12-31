@@ -4,13 +4,17 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
+#include <QQuickWindow>
 #include <QStyleHints>
 #include <QTimer>
-#include <QWindow>
 #include <qqml.h>
 
 #include <windows.h>
+#include <d3d11.h>
 #include <dwmapi.h>
+#include <wrl/client.h>
+
+#include <future>
 
 // Set to true to show the 3 minute average speed in the green taskbar dot.
 constexpr bool kSpeedInDot = false;
@@ -25,6 +29,29 @@ static void styleFrame(QWindow *window)
     DwmSetWindowAttribute(handle, DWMWA_BORDER_COLOR, &border, sizeof border);
 }
 
+// Loading the graphics driver takes about half a second. Doing it in the background while the QML files load
+// means it is ready when Qt needs it. The device isn't used; it only keeps the driver loaded until then.
+static Microsoft::WRL::ComPtr<ID3D11Device> createGraphicsDevice()
+{
+    Microsoft::WRL::ComPtr<ID3D11Device> device;
+    D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0,
+                      D3D11_SDK_VERSION, &device, nullptr, nullptr);
+    return device;
+}
+
+// Until its first picture is drawn, the window would be an empty frame.
+// A cloaked window is drawn but not visible, so it appears together with its first picture.
+static void showWhenDrawn(QQuickWindow *window)
+{
+    const auto cloak = [window](BOOL on) {
+        DwmSetWindowAttribute(reinterpret_cast<HWND>(window->winId()), DWMWA_CLOAK, &on, sizeof on);
+    };
+    cloak(TRUE);
+    QObject::connect(window, &QQuickWindow::frameSwapped, window, [cloak] { cloak(FALSE); }, Qt::SingleShotConnection);
+    QTimer::singleShot(5'000, window, [cloak] { cloak(FALSE); });   // never leave it invisible
+    window->show();
+}
+
 int main(int argc, char *argv[])
 {
     // One window only: a second start brings the first one to the front.
@@ -37,6 +64,7 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    auto graphics = std::async(std::launch::async, createGraphicsDevice);
     QGuiApplication app(argc, argv);
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     app.styleHints()->setColorScheme(Qt::ColorScheme::Dark);
@@ -60,7 +88,11 @@ int main(int argc, char *argv[])
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
-    if (!engine.rootObjects().isEmpty())
-        styleFrame(qobject_cast<QWindow *>(engine.rootObjects().constFirst()));
+    if (!engine.rootObjects().isEmpty()) {
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        styleFrame(window);
+        QObject::connect(window, &QQuickWindow::frameSwapped, &app, [&] { graphics = {}; }, Qt::SingleShotConnection);
+        showWhenDrawn(window);
+    }
     return app.exec();
 }

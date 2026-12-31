@@ -25,7 +25,6 @@ ApplicationWindow {
     minimumHeight: fullHeight
     maximumHeight: fullHeight
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinimizeButtonHint
-    visible: true
     title: "Model Switcher"
     color: Theme.window
 
