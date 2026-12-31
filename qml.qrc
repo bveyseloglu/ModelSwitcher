@@ -10,5 +10,7 @@
         <file>qml/Glass.qml</file>
         <file>qml/GlassButton.qml</file>
         <file>qml/GlassPanel.qml</file>
+        <file>qml/TitleBar.qml</file>
+        <file>qml/TitleButton.qml</file>
     </qresource>
 </RCC>

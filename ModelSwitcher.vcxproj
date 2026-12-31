@@ -47,7 +47,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>iphlpapi.lib;ws2_32.lib;user32.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>dwmapi.lib;iphlpapi.lib;ws2_32.lib;user32.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -69,6 +69,8 @@
     <None Include="qml\Glass.qml" />
     <None Include="qml\GlassButton.qml" />
     <None Include="qml\GlassPanel.qml" />
+    <None Include="qml\TitleBar.qml" />
+    <None Include="qml\TitleButton.qml" />
     <None Include="models.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

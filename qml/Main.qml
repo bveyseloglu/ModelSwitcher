@@ -8,6 +8,8 @@ ApplicationWindow {
 
     readonly property bool busy: Switcher.state === Switcher.Loading || Switcher.state === Switcher.Ejecting
 
+    readonly property int fullHeight: titleBar.height + content.implicitHeight + content.anchors.margins
+
     function requestEject() {
         if (Switcher.state === Switcher.Ready)
             ejectDialog.open()
@@ -16,10 +18,11 @@ ApplicationWindow {
     }
 
     width: 400
-    height: content.implicitHeight + 24
+    height: fullHeight
     minimumWidth: 380
-    minimumHeight: content.implicitHeight + 24
-    maximumHeight: content.implicitHeight + 24
+    minimumHeight: fullHeight
+    maximumHeight: fullHeight
+    flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinimizeButtonHint
     visible: true
     title: "Model Switcher"
     color: Theme.window
@@ -28,11 +31,33 @@ ApplicationWindow {
         id: ejectDialog
     }
 
+    TitleBar {
+        id: titleBar
+
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+    }
+
+    // Without the Windows frame, the left and right edges need their own resize areas. The height is fixed.
+    Repeater {
+        model: [Qt.LeftEdge, Qt.RightEdge]
+
+        MouseArea {
+            required property int modelData
+
+            x: modelData === Qt.LeftEdge ? 0 : window.width - width
+            width: 5
+            height: window.height
+            cursorShape: Qt.SizeHorCursor
+            onPressed: window.startSystemResize(modelData)
+        }
+    }
+
     ColumnLayout {
         id: content
 
-        anchors.fill: parent
+        anchors { left: parent.left; right: parent.right; top: titleBar.bottom; bottom: parent.bottom }
         anchors.margins: 12
+        anchors.topMargin: 0
         spacing: 8
 
         RowLayout {

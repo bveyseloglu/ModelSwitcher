@@ -6,12 +6,24 @@
 #include <QQuickStyle>
 #include <QStyleHints>
 #include <QTimer>
+#include <QWindow>
 #include <qqml.h>
 
 #include <windows.h>
+#include <dwmapi.h>
 
 // Set to true to show the 3 minute average speed in the green taskbar dot.
 constexpr bool kSpeedInDot = false;
+
+// The window draws its own title bar. Windows 11 still adds the rounded corners, the shadow and the thin border.
+static void styleFrame(QWindow *window)
+{
+    const HWND handle = reinterpret_cast<HWND>(window->winId());
+    const DWM_WINDOW_CORNER_PREFERENCE corners = DWMWCP_ROUND;
+    DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof corners);
+    const COLORREF border = RGB(0x3a, 0x40, 0x4d);
+    DwmSetWindowAttribute(handle, DWMWA_BORDER_COLOR, &border, sizeof border);
+}
 
 int main(int argc, char *argv[])
 {
@@ -48,5 +60,7 @@ int main(int argc, char *argv[])
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+    if (!engine.rootObjects().isEmpty())
+        styleFrame(qobject_cast<QWindow *>(engine.rootObjects().constFirst()));
     return app.exec();
 }

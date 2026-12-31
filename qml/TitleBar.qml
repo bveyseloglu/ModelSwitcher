@@ -1,0 +1,73 @@
+import QtQuick
+import QtQuick.Shapes
+
+// Replaces the Windows title bar: drag it to move the window.
+Item {
+    id: root
+
+    readonly property Window window: Window.window
+
+    implicitHeight: 32
+
+    DragHandler {
+        target: null
+        onActiveChanged: {
+            if (active)
+                root.window.startSystemMove()
+        }
+    }
+
+    Text {
+        anchors { left: parent.left; leftMargin: 22; verticalCenter: parent.verticalCenter }
+        text: root.window?.title ?? ""
+        font.pixelSize: 12
+        font.weight: Font.DemiBold
+        color: root.window?.active ? Theme.text : Theme.dim
+    }
+
+    Row {
+        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        spacing: 2
+
+        TitleButton {
+            id: minimizeButton
+
+            Accessible.name: qsTr("Minimize")
+            onClicked: root.window.showMinimized()
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: 10
+                height: 1
+                color: minimizeButton.iconColor
+            }
+        }
+
+        TitleButton {
+            id: closeButton
+
+            hoverColor: Theme.error
+            Accessible.name: qsTr("Close")
+            onClicked: root.window.close()
+
+            Shape {
+                anchors.centerIn: parent
+                width: 9
+                height: 9
+                preferredRendererType: Shape.CurveRenderer
+
+                ShapePath {
+                    strokeWidth: 1.2
+                    strokeColor: closeButton.iconColor
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+
+                    PathMove { x: 0; y: 0 }
+                    PathLine { x: 9; y: 9 }
+                    PathMove { x: 9; y: 0 }
+                    PathLine { x: 0; y: 9 }
+                }
+            }
+        }
+    }
+}
