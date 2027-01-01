@@ -65,12 +65,6 @@ GlassDialog {
             text: dialog.buildDate.toLocaleString(Qt.locale("en_US"), "d MMMM yyyy, HH:mm")
         }
 
-        Name { text: qsTr("Config") }
-        Value {
-            text: Switcher.configPath
-            elide: Text.ElideMiddle
-        }
-
         Name { text: qsTr("PC") }
         Value { text: dialog.computer }
 

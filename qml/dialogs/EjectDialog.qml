@@ -7,6 +7,9 @@ import ModelSwitcher
 GlassDialog {
     id: dialog
 
+    property string model   // kept while the dialog fades out, when no model is active anymore
+
+    onAboutToShow: model = Switcher.activeLabel
     onOpened: noButton.forceActiveFocus(Qt.PopupFocusReason)
 
     Connections {
@@ -38,7 +41,7 @@ GlassDialog {
 
     Label {
         Layout.fillWidth: true
-        text: qsTr("%1 is running. Ejecting it stops any reply it is writing.").arg(Switcher.activeLabel)
+        text: qsTr("%1 is running. Ejecting it stops any reply it is writing.").arg(dialog.model)
         wrapMode: Text.Wrap
         font.pixelSize: 12
         color: Theme.dialogDim

@@ -23,7 +23,7 @@ Paste the prompt, and the AI looks at your hardware, engines and models and sugg
 ## What you need
 
 - Windows 10 or 11, 64-bit
-- An engine that runs the models: [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) or Strata
+- An engine that runs the models: [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) or [Strata](https://github.com/Niko1221/Strata)
 - At least one model for it, such as a `.gguf` file for llama.cpp
 - [OpenCode](https://opencode.ai), or another program that can use an OpenAI-compatible server
 - Recommended: an AI agent that can work with files, such as Claude Code, for the setup

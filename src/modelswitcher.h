@@ -23,7 +23,6 @@ class ModelSwitcher : public QObject
     Q_PROPERTY(QVariantList models READ models CONSTANT)
     Q_PROPERTY(QStringList contextColumns READ contextColumns CONSTANT)
     Q_PROPERTY(bool needsSetup READ needsSetup CONSTANT)
-    Q_PROPERTY(QString configPath READ configPath CONSTANT)
     Q_PROPERTY(QString qtVersion READ qtVersion CONSTANT)
     Q_PROPERTY(QString activeId READ activeId NOTIFY changed)
     Q_PROPERTY(QString activeLabel READ label NOTIFY changed)
@@ -51,7 +50,6 @@ public:
     QStringList contextColumns() const { return m_contextColumns; }         // the context sizes of all models, such as 128K, smallest first
     bool needsSetup() const { return m_needsSetup; }                        // there is no model list yet, or it is empty
     QString qtVersion() const { return QString::fromLatin1(qVersion()); }
-    QString configPath() const { return m_configPath; }                     // the model list, relative to the folder of the program
     QString activeId() const { return m_activeId; }
     QString label() const;                                                  // full name of the active model
     QString lastUsedId() const { return m_lastUsedId; }                     // the last model that was ready, also after a restart
@@ -115,7 +113,6 @@ private:
     QString lastLogLine() const;
 
     QString m_root;
-    QString m_configPath;
     QVariantList m_models;
     QStringList m_contextColumns;
     bool m_needsSetup = false;

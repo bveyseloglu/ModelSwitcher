@@ -327,7 +327,6 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
     QDir(m_root).mkpath(QStringLiteral("logs"));
 
     QFile file(appDir.filePath(listName));
-    m_configPath = QDir::toNativeSeparators(appDir.relativeFilePath(file.fileName()));
     QJsonParseError error{};
     QJsonDocument document;
     QByteArray text;
