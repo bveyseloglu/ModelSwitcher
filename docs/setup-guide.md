@@ -55,11 +55,11 @@ ModelSwitcher runs one model at a time, so each may use almost all of the memory
 - **`-np 1`** for llama.cpp, always: the app reads only the first slot.
 - **`--jinja`** for llama.cpp, so that OpenCode's tools work.
 
-For Strata, start from a setup that already works on this computer. Its `profile` belongs to one engine and one model; don't make one up.
+For Strata, start from a setup that already works on this computer, or from the file that Strata wrote for the model; [Strata](model-lists.md#strata) says where it is and what to change. The `profile` belongs to one engine and one model; don't make one up.
 
 ## 4. Write the model list
 
-Start from [models.example.json](models.example.json), a complete list with one model and two setups. [Model list](model-lists.md) explains every field. These matter most:
+Start from [models.example.json](models.example.json), a complete list with a llama.cpp model (two setups) and a Strata model (one setup). Keep only what you need. [Model list](model-lists.md) explains every field. These matter most:
 
 - `process` is the file name of the program that holds the model in memory. If it is wrong, two models can end up in memory.
 - `id`, `port` and the context size appear in the fields **and** in `args`. They must agree.

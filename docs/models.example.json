@@ -47,5 +47,82 @@
         ]
       }
     ]
+  },
+  {
+    "name": "Example Qwen4 35B",
+    "variant": "UD-IQ4_XS",
+    "size": 31.4,
+    "engine": "Strata",
+    "process": "strata.exe",
+    "configs": [
+      {
+        "id": "example-strata-128k",
+        "label": "Example Qwen4 35B UD-IQ4_XS 128K",
+        "speed": 0,
+        "context": 131072,
+        "port": 11462,
+        "health": "/v1/models",
+        "status": "/status",
+        "program": "${LOCALAPPDATA}/Strata/terminal/current/python/python.exe",
+        "args": [
+          "-B",
+          "${LOCALAPPDATA}/Strata/terminal/current/strata.py",
+          "serve",
+          "--profile", "${PROFILE}",
+          "--host", "127.0.0.1",
+          "--port", "11462",
+          "--offline"
+        ],
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONNOUSERSITE": "1"
+        },
+        "profile": {
+          "exe": "component:strata-q4-lite",
+          "args": [
+            "--pack", "${LOCALAPPDATA}/Strata/Strata-data/packs/qwen4-35b-a3b-ud-iq4_xs",
+            "--native", "${LOCALAPPDATA}/Strata/Strata-data/models/qwen4-35b-a3b/trunk40-UD-IQ4_XS.gguf",
+            "--native-dense-gguf", "${LOCALAPPDATA}/Strata/Strata-data/models/qwen4-35b-a3b/trunk40-UD-IQ4_XS.gguf",
+            "--ple-gguf", "${LOCALAPPDATA}/Strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+            "--expert-profile", "${LOCALAPPDATA}/Strata/Strata-data/models/qwen4-35b-a3b/expert-profile-40x256.bin",
+            "--expert-cache", "auto",
+            "--prefill", "4096",
+            "--vram-reserve-mib", "512",
+            "--kv", "int8",
+            "--vision",
+            "--spec", "2",
+            "--max-context", "131072",
+            "--kv-resident", "32768"
+          ],
+          "cwd": "${LOCALAPPDATA}/Strata/terminal/current",
+          "tokenizer": "${LOCALAPPDATA}/Strata/Strata-data/packs/qwen4-35b-a3b-ud-iq4_xs/tokenizer",
+          "model_name": "example-strata-128k",
+          "arch": "qwen4exp_q4_lite",
+          "log": "${APP}/logs/example-strata-128k.engine.log",
+          "lib_dirs": [],
+          "backend": "hip",
+          "host": "127.0.0.1",
+          "port": 8080,
+          "open_browser": false,
+          "idle_unload_s": 0,
+          "drafting": "off",
+          "effort": "high",
+          "thinking": "on",
+          "ui_thinking_written": "on",
+          "vision": {
+            "exe": "${LOCALAPPDATA}/Strata/components/shapes/q4_lite/engine/<version>-windows-x86_64-hip/strata-vision.exe",
+            "mmproj": "${LOCALAPPDATA}/Strata/Strata-data/models/qwen4-35b-a3b/mmproj-BF16.gguf",
+            "model": "${LOCALAPPDATA}/Strata/Strata-data/models/qwen4-35b-a3b/trunk40-UD-IQ4_XS.gguf",
+            "gpu": false,
+            "max_tokens": 300,
+            "threads": 8
+          },
+          "qwen4_mtp": "${LOCALAPPDATA}/Strata/Strata-data/models/qwen4-35b-a3b/mtp-rt",
+          "qwen4_mtp_mode": "on",
+          "qwen4_mtp_spec": 3,
+          "state_epoch": 2
+        }
+      }
+    ]
   }
 ]
