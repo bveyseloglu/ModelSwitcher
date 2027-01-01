@@ -25,37 +25,37 @@ qt_add_executable(ModelSwitcher WIN32
 )
 
 set(qml_files
-    qml/AboutDialog.qml
-    qml/BorderFlash.qml
-    qml/ConfigButton.qml
-    qml/EjectButton.qml
-    qml/EjectDialog.qml
-    qml/EjectIcon.qml
-    qml/ExpandButton.qml
-    qml/FrostedGlass.qml
-    qml/GitHubButton.qml
-    qml/Glass.qml
-    qml/GlassButton.qml
-    qml/GlassDialog.qml
-    qml/GlassPanel.qml
-    qml/GlassToolTip.qml
-    qml/InfoIcon.qml
     qml/Main.qml
-    qml/ModelList.qml
-    qml/ModelRow.qml
-    qml/RedButton.qml
-    qml/SetupDialog.qml
-    qml/SpeedGraph.qml
-    qml/Theme.qml
-    qml/TitleBar.qml
-    qml/TitleButton.qml
+    qml/buttons/ConfigButton.qml
+    qml/buttons/EjectButton.qml
+    qml/buttons/ExpandButton.qml
+    qml/buttons/GitHubButton.qml
+    qml/buttons/GlassButton.qml
+    qml/buttons/RedButton.qml
+    qml/buttons/TitleButton.qml
+    qml/dialogs/AboutDialog.qml
+    qml/dialogs/EjectDialog.qml
+    qml/dialogs/GlassDialog.qml
+    qml/dialogs/SetupDialog.qml
+    qml/icons/EjectIcon.qml
+    qml/icons/InfoIcon.qml
+    qml/style/FrostedGlass.qml
+    qml/style/Glass.qml
+    qml/style/GlassPanel.qml
+    qml/style/GlassToolTip.qml
+    qml/style/Theme.qml
+    qml/window/BorderFlash.qml
+    qml/window/ModelList.qml
+    qml/window/ModelRow.qml
+    qml/window/SpeedGraph.qml
+    qml/window/TitleBar.qml
 )
-# The files belong to the root of the module, not to a folder "qml" in it.
+# The files belong to the root of the module, not to the folders that sort them in the source code.
 foreach(file IN LISTS qml_files)
     cmake_path(GET file FILENAME name)
     set_source_files_properties(${file} PROPERTIES QT_RESOURCE_ALIAS ${name})
 endforeach()
-set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/style/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(ModelSwitcher
     URI ModelSwitcher
@@ -97,7 +97,7 @@ target_link_libraries(ModelSwitcher PRIVATE
     ws2_32
 )
 
-# After each build, the program can be started from its folder: Qt is next to it, and so are the model lists,
+# After each build, the program can be started from its folder: Qt is next to it, and so are the model list,
 # which it reads there, the documentation, which is for the user and their AI, and the licenses, which the About dialog opens.
 set(windeployqt_options --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml" --no-compiler-runtime --no-system-dxc-compiler --verbose 0)
 add_custom_command(TARGET ModelSwitcher POST_BUILD
@@ -113,7 +113,7 @@ add_custom_target(copy_lists_and_docs ALL
     VERBATIM
 )
 
-# The release: a zip with everything that a user needs, without the developer's own model lists.
+# The release: a zip with everything that a user needs, without the developer's own model list.
 install(TARGETS ModelSwitcher RUNTIME DESTINATION .)
 install(FILES README.md DESTINATION .)
 install(DIRECTORY docs licenses DESTINATION .)

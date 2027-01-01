@@ -1,13 +1,13 @@
 # Setup guide for AI agents
 
-For an AI agent that sets up ModelSwitcher on a user's computer: it writes the model list and connects OpenCode. It is also the guide for later changes, such as adding a model. The user normally starts this with the prompt from the **Copy Prompt** button ([setup-prompt.txt](setup-prompt.txt)).
+For an AI agent that sets up ModelSwitcher on a user's computer: it writes the model list and connects OpenCode. It is also the guide for later changes, such as adding a model. The user normally starts this with the prompt from the **Copy Prompt** button ([setup-prompt.txt](setup-prompt.txt)), which names the application's folder.
 
 People can follow it too: the steps are the same by hand.
 
 ## Rules
 
 1. **Look, don't guess.** Every path in the list must exist, and every engine option must be in the `--help` of the installed version.
-2. **Ask before** downloading or installing anything, loading a model, closing a program, or changing a file outside this folder.
+2. **Ask before** downloading or installing anything, loading a model, closing a program, or changing a file outside the application's folder.
 3. **Copy an existing file before changing it**, for example to `opencode.json.bak`. If there is a copy already, choose another name.
 4. **Keep private things private.** `opencode.json` can hold API keys: don't print the file.
 5. **Suggest first, write second.** Show the user the models and context sizes you suggest, and wait for the answer.
@@ -22,13 +22,7 @@ People can follow it too: the steps are the same by hand.
 
 If you are in the `bin` folder of the source code, go one folder up: the next build replaces the list in `bin`.
 
-The name of the list is `models.<computer name>.json`:
-
-```powershell
-"models.$env:COMPUTERNAME.json"
-```
-
-If it exists already, the user has a setup. Add to it or change it instead of starting over, and make a copy of it first. The app reads `models.json` only if there is no list with the computer's name.
+The name of the list is `models.json`. If it exists already, the user has a setup. Add to it or change it instead of starting over, and make a copy of it first. If it was made for another computer, the paths, engines and settings in it may not fit this one: check each of them.
 
 ## 2. Look at the computer
 
@@ -65,7 +59,7 @@ For Strata, start from a setup that already works on this computer. Its `profile
 
 ## 4. Write the model list
 
-Start from [models.example.json](models.example.json), a complete list with one model and two setups. [Model lists](model-lists.md) explains every field. These matter most:
+Start from [models.example.json](models.example.json), a complete list with one model and two setups. [Model list](model-lists.md) explains every field. These matter most:
 
 - `process` is the file name of the program that holds the model in memory. If it is wrong, two models can end up in memory.
 - `id`, `port` and the context size appear in the fields **and** in `args`. They must agree.
@@ -79,7 +73,7 @@ Start from [models.example.json](models.example.json), a complete list with one 
 Run this in the folder of the list. It lists the setups, then every problem it finds:
 
 ```powershell
-$list = Get-Content "models.$env:COMPUTERNAME.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$list = Get-Content models.json -Raw -Encoding UTF8 | ConvertFrom-Json
 $setups = $list | ForEach-Object { $_.configs }
 $setups | Format-Table id, context, port, label
 function Get-Argument($setup, $name) { $i = [array]::IndexOf($setup.args, $name); if ($i -ge 0) { $setup.args[$i + 1] } }

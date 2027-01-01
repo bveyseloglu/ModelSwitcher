@@ -4,7 +4,7 @@ ModelSwitcher starts one local AI model at a time, with settings made for your c
 
 ## Set it up
 
-Without a model list, the window says "No models available", and the app shows a dialog when it starts. The easiest way is to let a frontier AI such as Claude do it. Open the application's folder in an AI agent that can work with files, such as Claude Code, click **Copy Prompt**, and paste the prompt there. The AI looks at your computer, suggests settings, and writes the model list and the OpenCode configuration. Then start the app again. The dialog comes back at every start until there is a model; **Exit** closes the app, which reads the model list only when it starts.
+Without a model list, the window says "No models available", and the app shows a dialog when it starts. The easiest way is to let a frontier AI such as Claude do it. Click **Copy Prompt** and paste the prompt into an AI agent that can work with files, such as Claude Code. The prompt says where the app is, so the agent can be open in any folder. The AI looks at your computer, suggests settings, and writes the model list and the OpenCode configuration. Then start the app again. The dialog comes back at every start until there is a model; **Exit** closes the app, which reads the model list only when it starts.
 
 You can ask the AI again later, for example to add a model or to change a context size. Restart the app after each change.
 
@@ -61,7 +61,7 @@ Your AI can help here too: open the application's folder in it and give it the m
 | "The model server could not start: ..." | The path in `program` is probably wrong. Check the [model list](model-lists.md). |
 | "... stopped. ..." | The server closed by itself. The message ends with the last line of its log; the rest is in `logs\<id>.log` and, for Strata, `logs\<id>.engine.log`. Often a model file is missing or there isn't enough memory. |
 | "... did not finish loading in 5 minutes." | Look in the same logs. |
-| "models... .json could not be read. ..." | The model list has a mistake. See [Check your changes](model-lists.md#check-your-changes). |
+| "...models.json could not be read. ..." | The model list has a mistake. See [Check your changes](model-lists.md#check-your-changes). |
 | "... could not be written." | The app needs to write to the folder `logs` next to it. Move the app to a folder where you can create files. |
 | OpenCode reports a connection error | The model selected in OpenCode isn't the one that is loaded. Select the same model **and** context size in both. |
 | The wrong speed is remembered | Close the app and delete `logs\speeds.json`. All buttons go back to the speeds of the model list. |

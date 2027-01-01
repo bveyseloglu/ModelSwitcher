@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import ModelSwitcher
 
 // Base of the dialogs: a pane of frosted glass in the middle of the dimmed window. Its children go below each other.
 Popup {

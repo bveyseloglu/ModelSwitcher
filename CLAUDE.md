@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-ModelSwitcher is a small Windows-only Qt 6 Quick app (C++20, MSVC, x64) that runs at most one local LLM server at a time for OpenCode. `README.md` introduces the app to newcomers and `docs/user-guide.md` describes the behavior the user sees; keep both in step with changes to that behavior. `docs/setup-guide.md` tells an AI how to set up the app for a user. `docs/agent-guide.md` has rules and procedures for common tasks, `docs/model-lists.md` every field of the model lists.
+ModelSwitcher is a small Windows-only Qt 6 Quick app (C++20, MSVC, x64) that runs at most one local LLM server at a time for OpenCode. `README.md` introduces the app to newcomers and `docs/user-guide.md` describes the behavior the user sees; keep both in step with changes to that behavior. `docs/setup-guide.md` tells an AI how to set up the app for a user. `docs/agent-guide.md` has rules and procedures for common tasks, `docs/model-lists.md` every field of the model list.
 
 ## Build
 
@@ -15,10 +15,10 @@ $cmake = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 ```
 
 - The generator is CMake's default, the newest Visual Studio, so no developer prompt is needed. The CMake that comes with Qt can be too old to know that Visual Studio.
-- Release goes to `bin\`, Debug to `build\Debug\`. The build also runs `windeployqt` and copies the model lists (`models*.json`), `README.md`, `docs\` and `licenses\` next to the program (`cmake/CopyListsAndDocs.cmake`). The docs are for end users and their AI too, so links from them to files outside `docs\` and `README.md` must be full GitHub addresses.
+- Release goes to `bin\`, Debug to `build\Debug\`. The build also runs `windeployqt` and copies the model list (`models.json`), `README.md`, `docs\` and `licenses\` next to the program (`cmake/CopyListsAndDocs.cmake`). The docs are for end users and their AI too, so links from them to files outside `docs\` and `README.md` must be full GitHub addresses.
 - Release can't be linked while `bin\ModelSwitcher.exe` is running. Closing the app also ejects the loaded model, so ask before closing it. To only check that the code compiles, build Debug.
 - There are no tests and no lint setup. The code compiles at warning level 4.
-- List a new QML file in `qml_files` and a new C++ file in `qt_add_executable`, both in `CMakeLists.txt`. The QML files are the module `ModelSwitcher`, compiled into the exe; there is no hand-written `.qrc` or `qmldir`.
+- Put a new QML file in the folder of `qml/` that fits and list it in `qml_files`, and list a new C++ file in `qt_add_executable`, both in `CMakeLists.txt`. The QML files are the module `ModelSwitcher`, compiled into the exe; there is no hand-written `.qrc` or `qmldir`.
 - `cpack --preset release` packs a release from the `install` commands; see `docs/agent-guide.md`.
 
 ## Architecture
@@ -39,13 +39,13 @@ States are `Idle`, `Ejecting`, `Loading`, `Ready` and `Failed`. Everything is as
 
 Each second `updateSpeed` polls the setup's `status` path. `readSpeed` tells the engines apart by the shape of the JSON: an object is Strata's `/status` (`tokens_per_s`), an array is llama-server's `/slots` (speed calculated from token counts). Only time spent writing counts toward averages.
 
-### Model lists (`models.json`, `models.<computer name>.json`)
+### Model list (`models.json`)
 
-These are the only source of model data; nothing about specific models belongs in the code.
+It is the only source of model data; nothing about specific models belongs in the code.
 
-- The app uses `models.%COMPUTERNAME%.json` if there is one, otherwise `models.json`. If there is none, or it is empty, `needsSetup` is true and `SetupDialog.qml` opens at the start; its prompt is `docs/setup-prompt.txt`, embedded in the exe by `CMakeLists.txt`. `docs/models.example.json` is only an example, which the app doesn't read. Real models go in the computer's own list. Git ignores those lists (the repository is public), so Git can't restore them: don't delete them, for example with `git clean -x`, and don't add them.
-- The app reads the copies next to the program, so an edit to an original in the project root needs a build and a restart.
-- `m_root`, the base of `logs\` and `${APP}`, is the nearest parent folder with a model list, so Release and Debug builds share the project's `logs\`.
+- If there is no `models.json`, or it is empty, `needsSetup` is true and `SetupDialog.qml` opens at the start; its prompt is `docs/setup-prompt.txt`, embedded in the exe by `CMakeLists.txt`; `copySetupPrompt` fills in `<application folder>`. `docs/models.example.json` is only an example, which the app doesn't read. Real models go in `models.json`. Git ignores it and other `models*.json` in the project root, which are the user's backups (the repository is public), so Git can't restore them: don't delete them, for example with `git clean -x`, and don't add them.
+- The app reads the copy next to the program, so an edit to the original in the project root needs a build and a restart.
+- `m_root`, the base of `logs\` and `${APP}`, is the nearest parent folder with a `models.json`, or else the folder of the program, so Release and Debug builds share the project's `logs\`.
 - `${NAME}` is replaced by an environment variable and `${APP}` by `m_root`. `${PROFILE}` (in `args` only) is the path of the file written from `profile` to `logs\<id>.profile.json`. Inside `profile`, don't use `${PATH}`: it keeps its backslashes, which breaks the JSON.
 - A setup's `id` is also the key in `logs\speeds.json` and the content of `logs\last-used.txt`, and names its log files.
 - The port and the ID appear several times within a setup (`port` and `--port`; `id` and `model_name` or `--alias`, plus the log path) and again in `%USERPROFILE%\.config\opencode\opencode.json`. Change them together.
@@ -53,6 +53,7 @@ These are the only source of model data; nothing about specific models belongs i
 
 ### QML
 
+- `Main.qml` is the window. The other files are sorted by kind: `window/` (its parts), `dialogs/`, `buttons/`, `icons/`, and `style/` (colors, glass, tooltips). The folders exist only in the source code: `CMakeLists.txt` puts all files in the root of the module, so file names must be unique. A file that uses types from another folder has `import ModelSwitcher`, for the tools.
 - `Theme.qml` holds the colors as a singleton. `taskbardot.cpp` repeats some of them; keep the two in step.
 - `Glass.qml` is the base of the look, used by `GlassButton` (then `ConfigButton` and `RedButton`) and `GlassPanel`.
 - The window is frameless and has a fixed size: its height follows the content through `onFullHeightChanged` in `Main.qml`, where the order of setting the limits matters. It shrinks two frames after the content, or the bottom row would be cut off.

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import ModelSwitcher
 
 // About, minimize or close button; the icon is its child. Width and hover colors are those of a Windows title bar.
 AbstractButton {

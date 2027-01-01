@@ -1,4 +1,5 @@
 import QtQuick
+import ModelSwitcher
 
 // The red button with the eject icon in the color of its text.
 RedButton {

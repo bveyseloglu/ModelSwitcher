@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import ModelSwitcher
 
 Button {
     id: button

@@ -1,4 +1,5 @@
 import QtQuick
+import ModelSwitcher
 
 // Red text on glass with a hint of red.
 GlassButton {

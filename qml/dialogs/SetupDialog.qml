@@ -28,7 +28,7 @@ GlassDialog {
 
     Label {
         Layout.fillWidth: true
-        text: qsTr("Open the application's folder with your frontier AI (such as Claude). Use the given prompt to configure your ModelSwitcher. Start ModelSwitcher again when the setup is done.\n\nIf you do not have any AI available at the moment, you can take a look at the docs folder.")
+        text: qsTr("Copy the prompt and paste it into your frontier AI (such as Claude). It will configure ModelSwitcher for you. Start ModelSwitcher again when the setup is done.\n\nIf you do not have any AI available at the moment, you can take a look at the docs folder.")
         wrapMode: Text.Wrap
         font.pixelSize: 12
         color: Theme.dialogDim

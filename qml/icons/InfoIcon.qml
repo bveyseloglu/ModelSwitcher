@@ -1,4 +1,5 @@
 import QtQuick
+import ModelSwitcher
 
 // The letter i in a circle, on whole pixels.
 Rectangle {

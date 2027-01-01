@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Shapes
+import ModelSwitcher
 
 // Bottom row of the model list: shows all models, or only the current one.
 AbstractButton {

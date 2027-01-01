@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import ModelSwitcher
 
 // GitHub's logo and name. Opens the project's page in the browser.
 GlassButton {

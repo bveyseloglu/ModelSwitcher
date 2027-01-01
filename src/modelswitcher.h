@@ -14,7 +14,7 @@
 
 #include <functional>
 
-// Runs at most one model server at a time; "Switcher" in QML. The servers and their settings are listed in models.<computer name>.json or models.json.
+// Runs at most one model server at a time; "Switcher" in QML. The servers and their settings are listed in models.json.
 class ModelSwitcher : public QObject
 {
     Q_OBJECT

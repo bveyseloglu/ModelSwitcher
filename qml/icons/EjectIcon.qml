@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import ModelSwitcher
 
 // Eject symbol: a triangle above a bar. Its size follows the width.
 Item {

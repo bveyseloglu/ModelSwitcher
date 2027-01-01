@@ -313,23 +313,20 @@ ModelSwitcher::ModelSwitcher(QObject *parent) : QObject(parent)
     m_usageTimer.start(kUsageIntervalMs);
     updateUsage();
 
-    // The build copies the model lists next to the program. The logs and model files stay in the
-    // project folder, which has the originals; a copy of the program elsewhere uses its own folder.
-    const QStringList listNames{QStringLiteral("models.json"), QStringLiteral("models.*.json")};
+    // The build copies the model list next to the program. The logs and model files stay in the
+    // project folder, which has the original; a copy of the program elsewhere uses its own folder.
+    const QString listName = QStringLiteral("models.json");
     const QDir appDir(QCoreApplication::applicationDirPath());
     m_root = appDir.absolutePath();
     for (QDir dir = appDir; dir.cdUp(); ) {
-        if (!dir.entryList(listNames, QDir::Files).isEmpty()) {
+        if (dir.exists(listName)) {
             m_root = dir.absolutePath();
             break;
         }
     }
     QDir(m_root).mkpath(QStringLiteral("logs"));
 
-    // Each computer can have its own list, models.<computer name>.json. The others use models.json.
-    const QString ownList = appDir.filePath(QStringLiteral("models.%1.json").arg(qEnvironmentVariable("COMPUTERNAME")));
-    const QString sharedList = appDir.filePath(QStringLiteral("models.json"));
-    QFile file(!QFile::exists(ownList) && QFile::exists(sharedList) ? sharedList : ownList);
+    QFile file(appDir.filePath(listName));
     m_configPath = QDir::toNativeSeparators(appDir.relativeFilePath(file.fileName()));
     QJsonParseError error{};
     QJsonDocument document;
@@ -437,8 +434,11 @@ void ModelSwitcher::eject()
 void ModelSwitcher::copySetupPrompt() const
 {
     QFile file(QStringLiteral(":/docs/setup-prompt.txt"));
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text))
-        QGuiApplication::clipboard()->setText(QString::fromUtf8(file.readAll()));
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return;
+    QString prompt = QString::fromUtf8(file.readAll());
+    prompt.replace(QStringLiteral("<application folder>"), QDir::toNativeSeparators(QCoreApplication::applicationDirPath()));
+    QGuiApplication::clipboard()->setText(prompt);
 }
 
 void ModelSwitcher::openFolder(const QString &name) const

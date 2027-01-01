@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import ModelSwitcher
 
 // Replaces the Windows title bar: drag it to move the window.
 Item {

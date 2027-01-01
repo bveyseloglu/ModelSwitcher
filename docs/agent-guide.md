@@ -4,35 +4,35 @@ For AI agents that work on the source code of ModelSwitcher. To set up the app f
 
 ## Rules
 
-1. **Check the computer before editing a model list.** Run `$env:COMPUTERNAME`. `models.<that name>.json` is its list; without one, make it from `docs/models.example.json`, which must stay an example: don't put real models in that. Git ignores the computers' own lists, so there is no old version to go back to: make a copy before a larger change, and never delete one or add one to Git.
+1. **Be careful with the model list.** `models.json` in the project folder is the list of this computer; without one, make it from `docs/models.example.json`, which must stay an example: don't put real models in that. Git ignores `models*.json` in the project folder, so there is no old version to go back to: make a copy before a larger change. Other files with such a name are the user's backups, for example of another computer's list. Never delete any of them or add one to Git.
 2. **Ask before closing the app.** Closing it ejects the loaded model and cuts off a reply that is being written. Release can't be linked while `bin\ModelSwitcher.exe` runs.
 3. **Ask before loading a model to test something.** It takes most of the memory, ejects the running model and unloads Ollama's models.
 4. **Edit the originals** in the project folder, not the copies in `bin` or `build`.
 5. **`opencode.json` is outside the project** and can hold API keys and other providers. Change only the `modelswitcher` provider, and don't print the rest. It can start with a UTF-8 BOM, which strict JSON readers reject (in Python use `utf-8-sig`).
-6. **Nothing about specific models belongs in the code.** It belongs in the lists.
+6. **Nothing about specific models belongs in the code.** It belongs in the list.
 7. Update the documentation with the behavior: `docs/user-guide.md` for what the user sees, `README.md` for the overview, `docs/setup-guide.md` and `docs/setup-prompt.txt` for setting up, `docs/model-lists.md` for fields, `CLAUDE.md` for the architecture.
 
 ## Where things are
 
 | Task | File |
 |---|---|
-| Models, ports, engine arguments | `models.<computer name>.json`; fields in [model-lists.md](model-lists.md) |
-| Setup dialog and its prompt | `qml/SetupDialog.qml`, `docs/setup-prompt.txt` |
+| Models, ports, engine arguments | `models.json`; fields in [model-lists.md](model-lists.md) |
+| Setup dialog and its prompt | `qml/dialogs/SetupDialog.qml`, `docs/setup-prompt.txt` |
 | Loading, ejecting, speed, usage | `src/modelswitcher.cpp` |
 | Start, window position, border color, single instance | `src/main.cpp` |
 | Layout and height of the window | `qml/Main.qml` |
-| Rows of the list, scrolling | `qml/ModelList.qml`, `qml/ModelRow.qml` |
+| Rows of the list, scrolling | `qml/window/ModelList.qml`, `qml/window/ModelRow.qml` |
 | Context size columns and labels | `arrangeColumns` and `contextLabel` in `src/modelswitcher.cpp` |
-| Colors | `qml/Theme.qml`; some are repeated in `src/taskbardot.cpp` |
-| When the border lights up | `qml/BorderFlash.qml` |
-| About dialog | `qml/AboutDialog.qml` |
+| Colors | `qml/style/Theme.qml`; some are repeated in `src/taskbardot.cpp` |
+| When the border lights up | `qml/window/BorderFlash.qml` |
+| About dialog | `qml/dialogs/AboutDialog.qml` |
 | Version | `project(...)` in `CMakeLists.txt` |
 | Build, list of source files, release | `CMakeLists.txt`, `CMakePresets.json` |
 | Runtime data, not in Git | `logs\` |
 
 ## Add or change a setup
 
-1. Find the right list (rule 1) and read the whole entry of a similar model.
+1. Open the list (rule 1) and read the whole entry of a similar model.
 2. Edit it. Keep these the same within the setup:
    - ID: `id`, `profile.model_name` and `profile.log` (Strata) or `--alias` (llama.cpp)
    - port: `port` and `--port`
@@ -49,7 +49,7 @@ To check a list, use the script in the [setup guide](setup-guide.md#5-check-it).
 Work in a copy, so that the user's logs, speeds and window position stay untouched:
 
 1. Copy `bin` to a temporary folder outside the project. Without a model list in a parent folder, the copy keeps its `logs` in its own folder.
-2. Delete its `models*.json` (without a list, the app shows the setup dialog) and write a `models.json` whose `program` is a small HTTP server, for example in Python. It has to answer `health` with status 200 and `status` with `{"tokens_per_s": 42}`. Let it wait a few seconds first to see the loading state, or exit to see a failure. Give `process` a name that no program has.
+2. Replace its `models.json` (without one, the app shows the setup dialog) with one whose `program` is a small HTTP server, for example in Python. It has to answer `health` with status 200 and `status` with `{"tokens_per_s": 42}`. Let it wait a few seconds first to see the loading state, or exit to see a failure. Give `process` a name that no program has.
 3. Start the copy. Only one instance can run, so the user's app must be closed (rule 2).
 4. The buttons can be found and clicked through Windows UI Automation. Setup buttons are named `<label>, <speed> tokens per second`.
 5. Close the copy and delete the folder.

@@ -2,18 +2,21 @@ Set up ModelSwitcher for me on this computer.
 
 ModelSwitcher is a Windows app that starts one local LLM server at a time (llama.cpp or Strata), with settings made for this computer, so that OpenCode can use it. It has no settings window: everything is in a JSON file that you will write.
 
-You should be in the application's folder, which has ModelSwitcher.exe and a docs folder in it. (In a copy of the source code there is CMakeLists.txt instead.) If that isn't so, stop and tell me to open the right folder.
+The application's folder is:
+<application folder>
+
+It has ModelSwitcher.exe and a docs folder in it. Work there, even if you were started in another folder; the paths below are relative to it. If you can't find or open that folder, stop and tell me.
 
 Read docs/setup-guide.md completely and follow it. docs/model-lists.md explains every field, docs/opencode.md the OpenCode part, and docs/models.example.json is a complete example.
 
 What I want at the end:
-1. A model list for this computer, models.<computer name>.json, with the models I already have and settings that suit my processor, graphics card and memory.
+1. A model list for this computer, models.json, with the models I already have and settings that suit my processor, graphics card and memory.
 2. A matching "modelswitcher" provider in my OpenCode configuration, with everything else in that file unchanged.
 3. A short summary: what you set up, what you tested, what you didn't, and what I have to do next.
 
 Rules:
 - Find out facts by looking: the hardware, the engines, the model files, the options my version of the engine supports. Don't guess paths or options.
-- Ask me before you download or install anything, load a model, close a program, or change a file outside this folder.
+- Ask me before you download or install anything, load a model, close a program, or change a file outside the application's folder.
 - Make a copy of every existing file before you change it.
 - Don't show or send API keys or other private contents of my files.
 - If I have no engine or no model yet, tell me which would suit my hardware and let me decide.

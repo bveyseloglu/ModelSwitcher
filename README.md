@@ -34,7 +34,7 @@ ModelSwitcher doesn't include or download engines and models.
 
 1. **Get the app.** Download the zip from the [latest release](https://github.com/bveyseloglu/ModelSwitcher/releases/latest) and extract it to a folder where you can create files, such as one in your user folder. You can also [build it](#build) yourself; the finished app is then the folder `bin`.
 2. **Start `ModelSwitcher.exe`.** While it has no models, it shows how to set it up.
-3. **Let your AI set it up.** Open the application's folder in your AI agent. If you built the app yourself, that is the project folder. Click **Copy Prompt** in the app and paste the prompt; you can exit the app then. The AI looks at your hardware and models, suggests settings, and writes the model list and the OpenCode configuration.
+3. **Let your AI set it up.** Click **Copy Prompt** in the app and paste the prompt into your AI agent; you can exit the app then. The prompt says where the app is, so the agent can be open in any folder. The AI looks at your hardware and models, suggests settings, and writes the model list and the OpenCode configuration.
 4. **Start the app again** (if you built it yourself, build it once more before that). Your models are in the window now.
 
 No AI at hand? Follow the [setup guide](docs/setup-guide.md) yourself, starting from the [example](docs/models.example.json).
@@ -58,7 +58,7 @@ Good to know:
 |---|---|
 | [User guide](docs/user-guide.md) | The window, the colors, and what to do when something goes wrong |
 | [Setup guide](docs/setup-guide.md) | Setting up the app, written for AI agents |
-| [Model lists](docs/model-lists.md) | Every field of the configuration file, with an example |
+| [Model list](docs/model-lists.md) | Every field of the configuration file, with an example |
 | [OpenCode](docs/opencode.md) | Connecting OpenCode to the models |
 | [Agent guide](docs/agent-guide.md) | For AI agents that work on the source code |
 
